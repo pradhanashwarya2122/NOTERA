@@ -1086,8 +1086,7 @@ body.fun .ce a,body.fun .doc a{text-decoration:underline color-mix(in srgb,var(-
 body.fun .doc blockquote,body.fun .ce.quote,body.fun .blk[data-t=quote] .ce{border-left:4px solid var(--fc,var(--f2))}
 body.fun .doc code,body.fun .ce code{background:color-mix(in srgb,var(--fc,var(--f5)) 14%,var(--bg));color:var(--fc,var(--f5));border-radius:6px;padding:1px 6px}
 body.fun hr{border:0;height:8px;background:var(--f3);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='8' viewBox='0 0 24 8'%3E%3Cpath d='M0 4q6-6 12 0t12 0' fill='none' stroke='black' stroke-width='2'/%3E%3C/svg%3E") repeat-x center/24px 8px;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='8' viewBox='0 0 24 8'%3E%3Cpath d='M0 4q6-6 12 0t12 0' fill='none' stroke='black' stroke-width='2'/%3E%3C/svg%3E") repeat-x center/24px 8px}
-body.fun #ted{position:relative;padding-bottom:12px}
-body.fun #ted::after{content:'';position:absolute;left:0;bottom:0;width:min(220px,60%);height:8px;background:var(--f2);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='8' viewBox='0 0 22 8'%3E%3Cpath d='M0 5q5.5-7 11 0t11 0' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E") repeat-x left center/22px 8px;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='8' viewBox='0 0 22 8'%3E%3Cpath d='M0 5q5.5-7 11 0t11 0' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E") repeat-x left center/22px 8px}
+
 body.fun .dh{color:var(--fc)}
 body.fun .ce{caret-color:var(--fc,var(--y))}
 body.fun .lc{border-top:4px solid var(--f2)}
@@ -1185,6 +1184,50 @@ body.fun .imgf:not(.x)::before{content:'';position:absolute;top:-9px;left:50%;wi
 .accd:hover{transform:scale(1.12)}.accd.on{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--d)}
 .accd.pick{background:conic-gradient(#f43f5e,#f59e0b,#22c55e,#06b6d4,#6366f1,#d946ef,#f43f5e)}.accd.pick input{position:absolute;inset:0;opacity:0;cursor:pointer}
 .threset{align-self:flex-start;font-size:12px}
+
+/* sidebar tags: one quiet row that appears only while you filter (or a tag is active) */
+#side .top .tags{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:5px;max-height:0;opacity:0;margin-top:0;transition:max-height .25s var(--smooth,ease),opacity .2s,margin-top .25s;-webkit-mask:linear-gradient(90deg,#000 85%,transparent);mask:linear-gradient(90deg,#000 85%,transparent)}
+#side .top .tags::-webkit-scrollbar{display:none}
+#side .top:focus-within .tags,#side .top .tags.act,#side .top .tags:hover{max-height:30px;opacity:1;margin-top:8px}
+#side .top .tags .tg{flex-shrink:0}
+
+/* ---------- calm home ---------- */
+#hwall{position:fixed;inset:0;left:var(--sw,0);z-index:0;pointer-events:none;opacity:0;transition:opacity .6s ease;background-size:cover;background-position:center}
+body.homeon #hwall{opacity:1}
+body.homeon #main{position:relative;z-index:1}
+#hwall::after{content:'';position:absolute;inset:0;background:rgba(0,0,0,var(--dim,.25))}
+#hwall.plain::after{display:none}
+body.homeon.wall #ed{max-width:none;padding:0}
+.zen{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;padding:80px 28px 110px;text-align:center;color:var(--zt);--zt:var(--tx);--zm:var(--mut);--zc:var(--veil1);--zb:var(--ln)}
+body.wall .zen{--zt:#fff;--zm:rgba(255,255,255,.74);--zc:rgba(255,255,255,.12);--zb:rgba(255,255,255,.22);text-shadow:0 1px 18px rgba(0,0,0,.25)}
+.ztime{font:200 clamp(64px,11vw,120px)/1 var(--ui);letter-spacing:-3px;font-variant-numeric:tabular-nums}
+.zgreet{font:400 20px var(--serif);color:var(--zm);margin-top:10px}
+.zq{max-width:560px;padding:22px 28px;border-radius:20px;background:var(--zc);border:1px solid var(--zb);-webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%);transition:opacity .35s}
+.zq p{margin:0;font:italic 400 19px/1.55 var(--serif)}
+.zq cite{display:block;margin-top:10px;font:500 12px var(--ui);letter-spacing:.6px;text-transform:uppercase;color:var(--zm);font-style:normal}
+.zq.fade{opacity:0}
+.zrec{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:620px}
+.zrec button,.zact button{display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:999px;background:var(--zc);border:1px solid var(--zb);color:var(--zt);font:500 13px var(--ui);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);transition:transform .25s var(--smooth,ease),background-color .2s;text-shadow:none;max-width:240px}
+.zrec button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.zrec button:hover,.zact button:hover{transform:translateY(-2px);background:color-mix(in srgb,var(--zc) 60%,var(--zb))}
+.zlbl{font:500 11px var(--ui);letter-spacing:.8px;text-transform:uppercase;color:var(--zm);margin-bottom:10px}
+.znote{font:400 13px var(--ui);color:var(--zm)}.znote button{color:var(--zt);text-decoration:underline;text-underline-offset:3px;font:inherit}
+.zact{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.zcorner{position:fixed;right:22px;bottom:18px;display:flex;gap:6px;z-index:5}
+.zcorner button{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--zc,var(--veil1));border:1px solid var(--zb,var(--ln));color:var(--zt,var(--tx));-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);opacity:.7;transition:opacity .2s,transform .25s var(--smooth,ease)}
+body.wall .zcorner button{--zc:rgba(255,255,255,.14);--zb:rgba(255,255,255,.25);--zt:#fff}
+.zcorner button:hover{opacity:1;transform:translateY(-2px)}
+#wallp{position:fixed;right:22px;bottom:64px;z-index:40;width:300px;padding:14px;border-radius:16px;background:color-mix(in srgb,var(--panel) 84%,transparent);-webkit-backdrop-filter:saturate(180%) blur(28px);backdrop-filter:saturate(180%) blur(28px);border:1px solid var(--ln);box-shadow:var(--sh3);display:flex;flex-direction:column;gap:10px;opacity:0;visibility:hidden;transform:translateY(8px) scale(.97);transform-origin:bottom right;transition:opacity .18s,transform .3s var(--smooth,ease),visibility 0s .3s}
+#wallp.show{opacity:1;visibility:visible;transform:none;transition:opacity .18s,transform .3s var(--smooth,ease)}
+#wallp .wg{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+#wallp .ws{aspect-ratio:1.3;border-radius:10px;border:1px solid var(--ln);background-size:cover;background-position:center;cursor:pointer;transition:transform .2s var(--smooth,ease)}
+#wallp .ws:hover{transform:scale(1.06)}#wallp .ws.on{box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--y)}
+#wallp .ws.none{background:var(--bg);display:flex;align-items:center;justify-content:center;font:500 11px var(--ui);color:var(--mut)}
+#wallp .wrow{display:flex;gap:6px;flex-wrap:wrap}#wallp .wrow .b{flex:1;justify-content:center;font-size:12px}
+#wallp input[type=range]{width:100%;accent-color:var(--y)}
+#wallp .tsub{font:500 11px var(--ui);color:var(--mut)}
+@media (prefers-reduced-motion:no-preference){#hwall.drift{background-size:200% 200%;animation:wdrift 40s ease-in-out infinite alternate}@keyframes wdrift{from{background-position:0% 30%}to{background-position:100% 70%}}
+ .zen>*{animation:ntRise .7s var(--smooth,ease) both}.zen>*:nth-child(2){animation-delay:.08s}.zen>*:nth-child(3){animation-delay:.16s}.zen>*:nth-child(4){animation-delay:.24s}}
 </style>
 <link rel="stylesheet" href="premium.css">
 </head><body>
@@ -1229,6 +1272,7 @@ const ICONS={
  list:'<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/>',
  doc:'<path d="M6 2h8l4 4v16H6z"/><path d="M14 2v4h4"/>',
  plus:'<path d="M12 5v14M5 12h14"/>',
+ chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
  download:'<path d="M12 3v12m0 0l-5-5m5 5l5-5"/><path d="M4 19h16"/>',
  upload:'<path d="M12 21V9m0 0l-5 5m5-5l5 5"/><path d="M4 3h16"/>',
  undo:'<path d="M9 7 4 12l5 5"/><path d="M4 12h11a5 5 0 0 1 0 10h-1"/>',
@@ -1324,7 +1368,7 @@ function match(p){return(!tagF||p.tags.includes(tagF))&&(!q||plain(p).toLowerCas
 function renderSide(){
  const tags=[...new Set(S.pages.flatMap(p=>p.tags))].sort();
  $('#tf').innerHTML=tags.map(t=>`<span class="tg ${tagF===t?'on':''}" style="--tc:${tc(t)}" data-t="${esc(t)}" title="Filter pages by tag: ${esc(t)}">${esc(t)}</span>`).join('');
- $('#tf').querySelectorAll('.tg').forEach(e=>e.onclick=()=>{tagF=tagF===e.dataset.t?null:e.dataset.t;renderSide()});
+ $('#tf').classList.toggle('act',!!tagF);$('#tf').querySelectorAll('.tg').forEach(e=>e.onclick=()=>{tagF=tagF===e.dataset.t?null:e.dataset.t;renderSide()});
  const filt=q||tagF;let h='';
  const row=(p,d)=>{const k=kids(p.id),isF=!!p.folder,due=p.rev&&p.rev.due<=Date.now();
   return`<div class="pg ${!homeOn&&p.id===cur?'on':''}${isF?' fl':''}" data-id="${p.id}" style="padding-left:${8+d*14}px"><span class="ar${p.open?' open':''}" data-a="${p.id}">${k.length?ic('chev',12):''}</span><span class="pi" style="--pc:${pcol(p.id)}">${isF?ic(p.open&&k.length?'folderOpen':'folder',14):(p.icon||ic('doc',13))}</span>${p.id===renamingId?`<input class="rn" value="${esc(p.title).replace(/"/g,'&quot;')}" placeholder="Folder name" maxlength="60">`:`<span class="t">${esc(p.title||(isF?'Untitled folder':'Untitled'))}</span>`}${isF&&k.length?'<span class="cnt">'+k.length+'</span>':''}${due?'<span class="rvd" title="Due for revision"></span>':''}${p.share?'<span class="shb" title="Shared">'+ic('users',12)+'</span>':''}<span class="ac">${isF?`<button data-s="${p.id}" title="New page in this folder">${ic('plus',13)}</button><button data-nf="${p.id}" title="New subfolder">${ic('folderPlus',13)}</button>`:`<button data-sh="${p.id}" class="${p.share?'on':''}" title="${p.share?'Stop sharing this page':'Share this page with your friend'}">${ic('users',13)}</button><button data-f="${p.id}" class="${p.fav?'on':''}" title="Favorite">${ic('star',13)}</button><button data-s="${p.id}" title="Add subpage">${ic('plus',13)}</button>`}<button data-d="${p.id}" title="Delete">${ic('trash',13)}</button></span></div>`+(p.open||filt?k.map(c=>row(c,d+1)).join(''):'')};
@@ -1368,7 +1412,7 @@ function hl(s,lang){const L=LANGS[lang]||LANGS.python;
 /* editor */
 const TYPES=[['p','Text'],['h1','Heading 1'],['h2','Heading 2'],['h3','Heading 3'],['ul','Bullet list'],['todo','To-do'],['toggle','Toggle'],['callout','Callout'],['quote','Quote'],['code','Python code'],['prompt','Paste prompt'],['qa','Flashcard'],['ai','Ask AI about this note'],['lc','LeetCode problem tracker'],['solution','Solution block'],['interview','Interview question'],['link','Link to a note'],['snippet','Saved snippet'],['component','Interactive component (HTML or SVG)'],['mermaid','Mermaid diagram'],['stepper','Algorithm stepper'],['quiz','Quiz'],['tabs','Tabs comparison'],['import','Import a file'],['hint','Hint'],['pitfall','Pitfall / mistake'],['idea','Key idea'],['complexity','Complexity'],['leetcode','LeetCode template (insert here)'],['array','Array visual'],['image','Image'],['ol','Numbered list'],['table','Table'],['cols','2 columns'],['math','Math (LaTeX)'],['hr','Divider']];
 let lastRenderedPage=null,prevBlockIds=new Set();
-function render(){if(homeOn&&cur!==homeCur)homeOn=false;{const k=document.getElementById('stk');if(k)k.classList.remove('show')}try{const o=JSON.parse(sessionStorage.getItem('nt.view')||'{}');sessionStorage.setItem('nt.view',JSON.stringify({c:cur,h:homeOn,m:homeMode,y:(o.c===cur&&o.h===homeOn)?o.y:0}))}catch(e){}document.body.classList.toggle('solo',homeOn);document.body.classList.toggle('libv',homeOn&&(homeMode==='lib'||homeMode==='road'));{const lb=document.getElementById('libsel');if(lb&&!(homeOn&&homeMode==='lib'))lb.classList.remove('show')}renderSide();if(homeOn){drawHome();return}const p=page(),ed=$('#ed');document.body.classList.toggle('solo',!!p.folder);document.body.classList.toggle('libv',false);if(p.folder){drawFolder(p);return}
+function render(){if(homeOn&&cur!==homeCur)homeOn=false;{const k=document.getElementById('stk');if(k)k.classList.remove('show')}try{const o=JSON.parse(sessionStorage.getItem('nt.view')||'{}');sessionStorage.setItem('nt.view',JSON.stringify({c:cur,h:homeOn,m:homeMode,y:(o.c===cur&&o.h===homeOn)?o.y:0}))}catch(e){}document.body.classList.toggle('solo',homeOn);{const z=homeOn&&homeMode==='home';document.body.classList.toggle('homeon',z);if(!z){document.body.classList.remove('wall');const wp=document.getElementById('wallp');if(wp)wp.classList.remove('show')}}document.body.classList.toggle('libv',homeOn&&(homeMode==='lib'||homeMode==='road'));{const lb=document.getElementById('libsel');if(lb&&!(homeOn&&homeMode==='lib'))lb.classList.remove('show')}renderSide();if(homeOn){drawHome();return}const p=page(),ed=$('#ed');document.body.classList.toggle('solo',!!p.folder);document.body.classList.toggle('libv',false);if(p.folder){drawFolder(p);return}
  const pageChanged=p.id!==lastRenderedPage;
  if(pageChanged){ed.style.animation='none';ed.offsetHeight;ed.style.animation='ntFadeIn .18s ease';prevBlockIds=new Set()}
  const mainScroll=$('#main').scrollTop;
@@ -3246,6 +3290,63 @@ function drawAcc(){const a=$('#acc');if(!a.classList.contains('show'))return;con
  if(g('asend')){const send=async t=>{if(!t.trim())return;await netPost('/api/net/message',{text:t});if(g('amsg'))g('amsg').value='';accSig='';refreshNet()};g('asend').onclick=()=>send(g('amsg').value);g('amsg').onkeydown=e=>{if(e.key==='Enter')send(g('amsg').value)};g('ahello').onclick=()=>send('Hello from '+me.name+' 👋');const m=g('amsgs');m.scrollTop=m.scrollHeight}
  clearInterval(keyTimer);if(g('kleft')){const tick=()=>{const k=g('kleft');if(!k)return clearInterval(keyTimer);const s=Math.max(0,Math.round(NET.keyexp-Date.now()/1000));k.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};tick();keyTimer=setInterval(tick,1000)}}
 /* ---------- Home ---------- */
+/* ---------- calm home: time, a quote, where you left off. Everything else lives in Insights ---------- */
+const ZQ=[['Simplicity is prerequisite for reliability.','Edsger W. Dijkstra'],['Talk is cheap. Show me the code.','Linus Torvalds'],['Programs must be written for people to read, and only incidentally for machines to execute.','Harold Abelson'],['The best way to predict the future is to invent it.','Alan Kay'],['Make it work, make it right, make it fast.','Kent Beck'],['First, solve the problem. Then, write the code.','John Johnson'],['Premature optimization is the root of all evil.','Donald Knuth'],['Stay hungry, stay foolish.','Steve Jobs'],['Simple things should be simple, complex things should be possible.','Alan Kay'],['Any fool can write code that a computer can understand. Good programmers write code that humans can understand.','Martin Fowler'],['Done is better than perfect.','Sheryl Sandberg'],['It always seems impossible until it is done.','Nelson Mandela'],['The most damaging phrase in the language is: it\u2019s always been done this way.','Grace Hopper'],['We can only see a short distance ahead, but we can see plenty there that needs to be done.','Alan Turing'],['Deleted code is debugged code.','Jeff Sickel'],['Measuring programming progress by lines of code is like measuring aircraft building progress by weight.','Bill Gates'],['If debugging is the process of removing bugs, then programming must be the process of putting them in.','Edsger W. Dijkstra'],['Code is like humor. When you have to explain it, it\u2019s bad.','Cory House'],['The computer was born to solve problems that did not exist before.','Bill Gates'],['Learning never exhausts the mind.','Leonardo da Vinci'],
+ ['In the beginner\u2019s mind there are many possibilities, in the expert\u2019s mind there are few.','Shunryu Suzuki'],['Nature does not hurry, yet everything is accomplished.','Lao Tzu'],['The journey of a thousand miles begins with one step.','Lao Tzu'],['Be where you are; otherwise you will miss your life.','Buddha'],['Do every act of your life as though it were the very last act of your life.','Marcus Aurelius'],['You have power over your mind, not outside events. Realize this, and you will find strength.','Marcus Aurelius'],['Muddy water is best cleared by leaving it alone.','Alan Watts'],['When walking, walk. When eating, eat.','Zen proverb'],['Wherever you are, be all there.','Jim Elliot'],['Slow is smooth, and smooth is fast.','Proverb'],['Little by little, one travels far.','J.R.R. Tolkien'],['Rest is not idleness.','John Lubbock'],['The obstacle is the way.','Marcus Aurelius'],['Before enlightenment, chop wood, carry water. After enlightenment, chop wood, carry water.','Zen proverb'],['What you seek is seeking you.','Rumi'],['One page at a time.','Notera']];
+const WALLS={
+ dusk:'radial-gradient(at 20% 20%,#ff9a8b 0,transparent 50%),radial-gradient(at 80% 10%,#a18cd1 0,transparent 55%),radial-gradient(at 60% 90%,#fbc2eb 0,transparent 55%),linear-gradient(135deg,#6a5acd,#ff8a80)',
+ aurora:'radial-gradient(at 15% 80%,#00c9a7 0,transparent 50%),radial-gradient(at 85% 20%,#845ec2 0,transparent 55%),radial-gradient(at 50% 50%,#2c73d2 0,transparent 60%),linear-gradient(160deg,#0b1d3a,#123a5c)',
+ mist:'radial-gradient(at 30% 30%,#e0eafc 0,transparent 55%),radial-gradient(at 70% 70%,#cfdef3 0,transparent 55%),linear-gradient(135deg,#8e9eab,#c6d4e1)',
+ ocean:'radial-gradient(at 80% 80%,#48c6ef 0,transparent 55%),radial-gradient(at 20% 20%,#6f86d6 0,transparent 55%),linear-gradient(160deg,#1e3c72,#2a5298)',
+ peach:'radial-gradient(at 25% 25%,#ffecd2 0,transparent 55%),radial-gradient(at 75% 75%,#fcb69f 0,transparent 60%),linear-gradient(135deg,#f6a192,#f9d29d)',
+ forest:'radial-gradient(at 20% 30%,#5a8f69 0,transparent 55%),radial-gradient(at 80% 80%,#2f5d50 0,transparent 55%),linear-gradient(160deg,#16302b,#2c4f3e)',
+ night:'radial-gradient(at 70% 20%,#3a3d98 0,transparent 50%),radial-gradient(at 20% 80%,#1f1c3a 0,transparent 55%),linear-gradient(180deg,#0f0c29,#24243e)',
+ sakura:'radial-gradient(at 30% 20%,#ffd1dc 0,transparent 55%),radial-gradient(at 70% 80%,#f6a5c0 0,transparent 55%),linear-gradient(135deg,#f8c8dc,#e8b4f0)',
+ sand:'radial-gradient(at 30% 70%,#e6d3b3 0,transparent 55%),radial-gradient(at 80% 20%,#c9b18a 0,transparent 55%),linear-gradient(135deg,#d9c3a0,#b89a72)',
+ ember:'radial-gradient(at 20% 80%,#f83600 0,transparent 50%),radial-gradient(at 80% 20%,#f9d423 0,transparent 55%),linear-gradient(135deg,#3a1c71,#d76d77)',
+ lagoon:'radial-gradient(at 80% 30%,#a8edea 0,transparent 55%),radial-gradient(at 20% 70%,#43cea2 0,transparent 55%),linear-gradient(135deg,#185a9d,#43cea2)'};
+const wallDB={get(){return localCopy.open().then(()=>new Promise(r=>{const q=indexedDB.open('notera-look',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>{try{const g=q.result.transaction('kv').objectStore('kv').get('wall');g.onsuccess=()=>r(g.result||null);g.onerror=()=>r(null)}catch(e){r(null)}};q.onerror=()=>r(null)}))},
+ put(v){return new Promise(r=>{const q=indexedDB.open('notera-look',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>{try{const t=q.result.transaction('kv','readwrite');t.objectStore('kv').put(v,'wall');t.oncomplete=t.onerror=()=>r()}catch(e){r()}};q.onerror=()=>r()})}};
+const wallPref=()=>{try{return JSON.parse(localStorage.getItem('nt.wall')||'null')||{k:'aurora',dim:.25,drift:true}}catch(e){return{k:'aurora',dim:.25,drift:true}}};
+const setWallPref=v=>{try{localStorage.setItem('nt.wall',JSON.stringify(v))}catch(e){}};
+let wallImg=null;wallDB.get().then(v=>{wallImg=v;if(homeOn)applyWall()});
+function applyWall(){let w=$('#hwall');if(!w){w=document.createElement('div');w.id='hwall';document.body.prepend(w)}const pr=wallPref();
+ const img=pr.k==='img'&&wallImg,g=WALLS[pr.k];w.className=(!img&&!g?'plain':'')+(g&&pr.drift?' drift':'');w.style.backgroundImage=img?'url("'+wallImg+'")':g||'none';w.style.setProperty('--dim',img?pr.dim:Math.min(pr.dim,.35)*.6);
+ document.body.classList.toggle('wall',!!(img||g))}
+function setWallImage(file){if(!file||!/^image\//.test(file.type))return toast('That is not an image');const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const m=2400,sc=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*sc;c.height=im.height*sc;c.getContext('2d').drawImage(im,0,0,c.width,c.height);wallImg=c.toDataURL('image/jpeg',.86);wallDB.put(wallImg);setWallPref({...wallPref(),k:'img'});applyWall();drawWallPanel();toast('Wallpaper set')};im.src=r.result};r.readAsDataURL(file)}
+function drawWallPanel(){let p=$('#wallp');if(!p){p=document.createElement('div');p.id='wallp';document.body.append(p);document.addEventListener('pointerdown',e=>{if(!e.target.closest('#wallp,#zwall'))p.classList.remove('show')})}const pr=wallPref();
+ p.innerHTML='<div class="tlabel">Wallpaper</div><div class="wg"><button class="ws none '+(pr.k==='none'?'on':'')+'" data-w="none">Plain</button>'+Object.entries(WALLS).map(([k,v])=>`<button class="ws ${pr.k===k?'on':''}" data-w="${k}" title="${k}" style="background-image:${v}"></button>`).join('')+(wallImg?`<button class="ws ${pr.k==='img'?'on':''}" data-w="img" title="Your image" style="background-image:url('${wallImg}')"></button>`:'')+'</div>'
+ +'<div class="wrow"><button class="b" id="wup">'+ic('upload',14)+' Choose image</button><button class="b" id="wpaste">'+ic('clip',14)+' Paste image</button></div>'
+ +'<div class="tsub">Dim the background</div><input type="range" id="wdim" min="0" max="0.7" step="0.05" value="'+pr.dim+'">'
+ +'<label class="funtg" style="padding:0"><input type="checkbox" id="wdrift" '+(pr.drift?'checked':'')+'> <span><b>Slow drift</b><i>Gradients move very gently</i></span></label>'
+ +'<div class="tsub">Tip: drop or paste any image on Home to use it.</div>';
+ p.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{setWallPref({...wallPref(),k:b.dataset.w});applyWall();drawWallPanel()});
+ $('#wup').onclick=()=>{const f=document.createElement('input');f.type='file';f.accept='image/*';f.onchange=()=>setWallImage(f.files[0]);f.click()};
+ $('#wpaste').onclick=async()=>{try{for(const it of await navigator.clipboard.read()){const t=it.types.find(x=>x.startsWith('image/'));if(t){const b=await it.getType(t);return setWallImage(new File([b],'w',{type:t}))}}toast('No image on the clipboard')}catch(e){toast('Press Ctrl+V on Home to paste an image')}};
+ $('#wdim').oninput=e=>{setWallPref({...wallPref(),dim:+e.target.value});applyWall()};$('#wdrift').onchange=e=>{setWallPref({...wallPref(),drift:e.target.checked});applyWall()}}
+let zqi=null;
+function drawZen(){const ed=$('#ed'),d=new Date(),h=d.getHours(),g=h<5?'Still up':h<12?'Good morning':h<17?'Good afternoon':h<21?'Good evening':'Good night';
+ if(zqi==null)zqi=(Math.floor(Date.now()/864e5)*7)%ZQ.length;const q=ZQ[zqi];
+ const real=S.pages.filter(p=>!p.folder),recent=[...real].sort((a,b)=>(b.mt||0)-(a.mt||0)).slice(0,4),due=real.filter(revDue).length;
+ const time=()=>new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}).replace(/\s?[AP]M$/i,'');
+ ed.innerHTML=`<div class="zen"><div><div class="ztime" id="ztime">${time()}</div><div class="zgreet">${g}, ${esc(ME.name.split(' ')[0])} \u00b7 ${d.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'})}</div></div>
+ <figure class="zq" id="zq" title="Click for another"><p>\u201c${esc(q[0])}\u201d</p><cite>${esc(q[1])}</cite></figure>
+ ${recent.length?`<div><div class="zlbl">Pick up where you left off</div><div class="zrec">${recent.map(p=>`<button data-id="${p.id}">${p.icon?'<b>'+esc(p.icon)+'</b>':ic('doc',14)}<span>${esc(p.title||'Untitled')}</span></button>`).join('')}</div></div>`:''}
+ <div class="zact"><button id="znew">${ic('plus',14)} New page</button><button id="zfind">${ic('search',14)} Find</button><button id="zprompt">${ic('doc',14)} Paste an answer</button></div>
+ ${due?`<div class="znote">${due} page${due>1?'s are':' is'} ready to revise \u00b7 <button id="zrev">Review</button></div>`:''}</div>
+ <div class="zcorner"><button id="zins" title="Insights: stats, plan and dashboards">${ic('chart',16)}</button><button id="zwall" title="Wallpaper">${ic('image',16)}</button></div>`;
+ clearInterval(drawZen.t);drawZen.t=setInterval(()=>{const t=$('#ztime');if(!t)return clearInterval(drawZen.t);t.textContent=time()},15000);
+ ed.querySelectorAll('.zrec button').forEach(b=>b.onclick=()=>{homeOn=false;cur=b.dataset.id;render()});
+ $('#zq').onclick=()=>{const z=$('#zq');z.classList.add('fade');setTimeout(()=>{zqi=(zqi+1+Math.floor(Math.random()*5))%ZQ.length;z.innerHTML='<p>\u201c'+esc(ZQ[zqi][0])+'\u201d</p><cite>'+esc(ZQ[zqi][1])+'</cite>';z.classList.remove('fade')},300)};
+ $('#znew').onclick=e=>startNewPage(e);$('#zfind').onclick=()=>openQS();if($('#zrev'))$('#zrev').onclick=()=>startReview();
+ $('#zprompt').onclick=e=>startNewPage(e,pid=>{newPage(pid);const pg=page();pg.title='AI answer';pg.blocks=[{id:uid(),t:'prompt',h:''}];save();render();focusB(0)});
+ $('#zins').onclick=()=>{homeMode='stats';render()};$('#zwall').onclick=e=>{e.stopPropagation();drawWallPanel();$('#wallp').classList.toggle('show')};
+ applyWall()}
+/* paste or drop an image on Home to make it the wallpaper */
+document.addEventListener('paste',e=>{if(!homeOn||homeMode!=='home'||e.target.closest?.('input,textarea,[contenteditable]'))return;const f=[...(e.clipboardData?.files||[])].find(x=>x.type.startsWith('image/'));if(f){e.preventDefault();e.stopImmediatePropagation();setWallImage(f)}},true);
+document.addEventListener('dragover',e=>{if(homeOn&&homeMode==='home'&&[...(e.dataTransfer?.items||[])].some(i=>i.type.startsWith('image/')))e.preventDefault()});
+document.addEventListener('drop',e=>{if(!homeOn||homeMode!=='home')return;const f=[...(e.dataTransfer?.files||[])].find(x=>x.type.startsWith('image/'));if(f){e.preventDefault();setWallImage(f)}});
+
 const QUOTES=['Write it down. Future you will say thanks.','One page at a time.','Small notes, big memory.','A clear head makes clean notes.','Today\u2019s scribble is tomorrow\u2019s project.','Capture first, tidy later.'];
 const ago=t=>{if(!t)return'';const m=Math.round((Date.now()-t)/60000);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'};
 /* a small daily plan: reviews that are due, the next roadmap problem, and flashcards */
@@ -3256,12 +3357,13 @@ function planHtml(real){const rv=real.filter(revDue).length,cards=dueCards().len
 function activityStats(real){const ev=[];real.forEach(p=>{(p.hist||[]).forEach(x=>ev.push(x.t));if(p.mt&&Date.now()-p.mt<DAYMS)ev.push(p.mt);const b=p.blocks.find(x=>x.t==='lc');if(b)[b.first,b.solved,b.last].forEach(d=>{if(d)ev.push(new Date(d+'T12:00:00').getTime())})});
  const d0=new Date();d0.setHours(0,0,0,0);const day=t=>Math.floor((t-d0.getTime())/DAYMS),set=new Set(ev.map(day));let s=0,i=set.has(0)?0:-1;while(set.has(i)){s++;i--}
  return{streak:s,week:ev.filter(t=>day(t)>-7&&day(t)<=0).length}}
-function drawHome(){if(homeMode==='lib')return drawLibrary();if(homeMode==='road')return drawRoadmap();const ed=$('#ed'),h=new Date().getHours(),g=h<5?'Still up':h<12?'Good morning':h<17?'Good afternoon':h<21?'Good evening':'Good night';
+function drawHome(){if(homeMode==='lib')return drawLibrary();if(homeMode==='road')return drawRoadmap();if(homeMode==='stats')return drawInsights();return drawZen()}
+function drawInsights(){const ed=$('#ed'),h=new Date().getHours(),g=h<5?'Still up':h<12?'Good morning':h<17?'Good afternoon':h<21?'Good evening':'Good night';
  const real=S.pages.filter(p=>!p.folder),pages=[...real].sort((a,b)=>(b.mt||0)-(a.mt||0)),recent=pages.slice(0,6),dueP=real.filter(revDue).sort((a,b)=>a.rev.due-b.rev.due).slice(0,6);
  const words=real.reduce((n,p)=>n+(plain(p).trim().split(/\s+/).filter(Boolean).length),0),shared=real.filter(p=>p.share).length;
  const snip=p=>{const b=p.blocks.find(b=>stripH(b.h||'').length>2);return b?stripH(b.h).slice(0,92):'Empty page'};
  const peers=(NET.members||[]).filter(m=>m.id!==ME.id);const act=activityStats(real);
- ed.innerHTML=`<div class="home"><div class="hh"><div class="hq">${esc(QUOTES[new Date().getDate()%QUOTES.length])}</div><h1>${g}, ${esc(ME.name.split(' ')[0])}.</h1><div class="hd">${new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'})}</div></div>
+ ed.innerHTML=`<div class="home"><div class="hh"><button class="b" id="hback" style="margin-bottom:14px">${ic('chev',13)} Back to Home</button><h1>Insights</h1><div class="hd">Everything at a glance, when you want it.</div></div>
  ${planHtml(real)}
  <div class="hcta"><button class="hb c1" id="hnew">${ic('plus',15)} New page</button><button class="hb c2" id="hfind">${ic('search',15)} Quick find <kbd>Ctrl P</kbd></button><button class="hb c3" id="hprompt">${ic('doc',15)} Paste an AI answer</button><button class="hb c4" id="hleet">${ic('code',15)} LeetCode problem</button><button class="hb c5" id="htoday">${ic('sun',15)} Today</button><button class="hb c8" id="hroad">${ic('check',15)} Roadmap</button><button class="hb c7" id="hlib">${ic('folder',15)} Library</button><button class="hb c6" id="hrev">${ic('rev',15)} Review${reviewCount()?' ('+reviewCount()+')':''}</button></div>
  ${dueP.length?`<div class="hsec">Due for revision</div><div class="hgrid">${dueP.map(p=>`<button class="hc due" data-id="${p.id}" style="--pc:var(--purple)"><span class="hci">${ic('rev',16)}</span><b>${esc(p.title||'Untitled')}</b><span class="hcs">${esc(snip(p))}</span><span class="hct">Due ${ago(p.rev.due)}</span></button>`).join('')}</div><div class="hsec" style="margin-top:26px">Jump back in</div>`:'<div class="hsec">Jump back in</div>'}<div class="hgrid">${recent.map(p=>`<button class="hc" data-id="${p.id}" style="--pc:${pcol(p.id)}"><span class="hci">${p.icon||ic('doc',16)}</span><b>${esc(p.title||'Untitled')}</b><span class="hcs">${esc(snip(p))}</span><span class="hct">${ago(p.mt)||'&nbsp;'}</span></button>`).join('')}</div>
@@ -3271,7 +3373,7 @@ function drawHome(){if(homeMode==='lib')return drawLibrary();if(homeMode==='road
  ed.querySelectorAll('.hc').forEach(b=>b.onclick=()=>{homeOn=false;cur=b.dataset.id;render()});
  $('#hnew').onclick=e=>startNewPage(e);ed.querySelectorAll('.hcap button').forEach(b=>b.onclick=()=>quickCapture(b.dataset.k));$('#hcol').onclick=setupCollections;$('#hpat').onclick=installPatterns;ed.querySelectorAll('.dq').forEach(a=>a.onclick=()=>{homeOn=false;cur=a.dataset.id;render()});$('#htoday').onclick=()=>openToday();$('#hrev').onclick=()=>startReview();$('#hroad').onclick=()=>openRoadmap();$('#plrv').onclick=()=>startReview();$('#plcd').onclick=()=>startReview();$('#plnx').onclick=()=>{openRoadmap();setTimeout(()=>{const b=$('#rdnext');if(b)b.click()},40)};$('#hlib').onclick=()=>openLibrary();$('#hlib2').onclick=()=>openLibrary();$('#hfind').onclick=()=>openQS();
  $('#hleet')&&($('#hleet').onclick=()=>newFromTemplate('leetcode'));$('#hprompt').onclick=e=>startNewPage(e,pid=>{newPage(pid);const pg=page();pg.title='AI answer';pg.blocks=[{id:uid(),t:'prompt',h:''}];save();render();focusB(0)});
- $('#hshare').onclick=e=>{e.stopPropagation();openAcc()}}
+ $('#hshare').onclick=e=>{e.stopPropagation();openAcc()};$('#hback').onclick=()=>{homeMode='home';render()}}
 
 /* ---------- folders ---------- */
 function newFolder(parent){snap();const f={id:uid(),title:'',parent:parent||null,folder:true,tags:[],fav:false,open:true,blocks:[{id:uid(),t:'p',h:''}]};

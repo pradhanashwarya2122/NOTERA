@@ -1495,6 +1495,23 @@ def save_md():
     return jsonify({"ok": True, "path": str(out_path)})
 
 
+def open_app(url):
+    """Open Notera in its own app window (Edge or Chrome --app: no tabs, no address bar). Falls back to the normal browser."""
+    if os.name == "nt":
+        for exe in ("msedge", "chrome"):
+            try:
+                subprocess.Popen(["cmd", "/c", "start", "", exe, "--app=" + url], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                return
+            except OSError:
+                pass
+    elif sys.platform == "darwin":
+        for app_name in ("Google Chrome", "Microsoft Edge"):
+            if os.path.isdir("/Applications/%s.app" % app_name):
+                subprocess.Popen(["open", "-na", app_name, "--args", "--app=" + url])
+                return
+    webbrowser.open(url)
+
+
 if __name__ == "__main__":
     if "--sync-once" in sys.argv:
         # used by start.bat: pull the notes (may open a GitHub sign-in the first time on a new laptop)
@@ -1503,10 +1520,11 @@ if __name__ == "__main__":
         sys.exit(0)
     port = int(os.environ.get("NOTERA_PORT", 5151))
     url = "http://127.0.0.1:%d/" % port
+    nice = "http://notera.localhost:%d/" % port  # browsers send *.localhost to this computer, so the address reads "notera"
     try:  # already running? just bring up the browser instead of failing on the busy port
         with urllib.request.urlopen(url + "api/rev", timeout=1.5):
             if "--open" in sys.argv:
-                webbrowser.open(url)
+                open_app(nice)
             print("Notera is already running at", url)
             sys.exit(0)
     except (OSError, urllib.error.URLError):
@@ -1514,7 +1532,7 @@ if __name__ == "__main__":
     threading.Thread(target=_sync_loop, daemon=True).start()
     threading.Thread(target=_net_loop, daemon=True).start()
     if "--open" in sys.argv:
-        threading.Timer(1.2, webbrowser.open, [url]).start()
+        threading.Timer(1.2, open_app, [nice]).start()
     if get_net().get("host"):
         try:
             host_relay()

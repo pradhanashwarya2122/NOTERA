@@ -6,12 +6,12 @@
   'use strict';
   const realFetch = window.fetch.bind(window);
   const ls = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) { } return null; };
-  const onLaptop = /^(localhost|127\.|\[::1\]|192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(location.hostname);
+  const onLaptop = /(^|\.)localhost$/.test(location.hostname) || /^(localhost|127\.|\[::1\]|192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(location.hostname);
   const local = !onLaptop || ls('nt.local') === '1';
   window.NOTERA_STANDALONE = local;
 
   /* ---------- the service worker and install button work everywhere ---------- */
-  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || /(^|\.)localhost$/.test(location.hostname) || location.hostname === '127.0.0.1')) {
     addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => { }));
   }
   let installEv = null;

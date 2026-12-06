@@ -54,8 +54,8 @@ try:
         pg.wait_for_selector("#tree")
         pg.wait_for_timeout(600)
 
-        ok(pg.evaluate("homeOn") is True and pg.locator(".home").count() == 1, "a fresh launch opens Home")
-        ok(pg.locator("#hlib").count() == 1, "Home offers the Library")
+        ok(pg.evaluate("homeOn") is True and pg.locator(".zen").count() == 1, "a fresh launch opens the calm Home")
+        ok(pg.locator(".zq cite").count() == 1 and pg.locator("#zins").count() == 1 and pg.locator("#zwall").count() == 1, "Home shows a quote, Insights and Wallpaper")
 
         pg.evaluate("homeOn=false;cur='p1';render()")
         ok(pg.locator("#bl .blk").count() == 4, "a page shows its blocks")
@@ -178,8 +178,8 @@ try:
         pg.keyboard.press("Escape")
 
         # home progress
-        pg.evaluate("homeOn=true;homeMode='home';homeCur=cur;render()")
-        ok("day streak" in pg.inner_text(".hstats"), "Home shows the streak")
+        pg.evaluate("homeOn=true;homeMode='stats';homeCur=cur;render()")
+        ok("day streak" in pg.inner_text(".hstats"), "Insights shows the streak")
         ok(pg.evaluate("!document.querySelector('#glb')&&!document.body.classList.contains('glass')"), "no glass mode and no hand-drawn filters")
 
         # drag an image so the text wraps around it, and bullets

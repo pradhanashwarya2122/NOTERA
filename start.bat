@@ -65,7 +65,7 @@ rem --- already running? just open it ---
 powershell -NoProfile -Command "try{(New-Object Net.Sockets.TcpClient('127.0.0.1',5151)).Close();exit 0}catch{exit 1}" >nul 2>nul
 if not errorlevel 1 (
   echo  %C1%Notera is already running. Opening it...%OFF%
-  start "" http://127.0.0.1:5151/
+  start "" msedge --app=http://notera.localhost:5151/ 2>nul || start "" http://notera.localhost:5151/
   timeout /t 2 >nul
   exit /b 0
 )

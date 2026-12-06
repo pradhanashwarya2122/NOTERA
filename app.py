@@ -586,6 +586,7 @@ def get_state():
 
 @app.route("/api/rev", methods=["GET"])
 def get_rev():
+    TIMER["seen"] = time.time()
     return jsonify({"rev": file_rev(), "sync": SYNC, "net": {"joined": bool(get_net().get("room")), "peers": max(0, len(NETST["members"]) - 1), "status": NETST["status"], "messages": len(NETST["messages"])}})
 
 
@@ -626,6 +627,81 @@ def put_state():
         resp["rev"] = file_rev()
     _kick.set()
     return jsonify(resp)
+
+
+# ---------------------------------------------------------------- focus timer alarms
+# The window schedules its upcoming session/break changes here. If the window is closed (no poll for a while),
+# the app pops a system notification at each change so the timer keeps working in the background.
+TIMER = {"alarms": [], "seen": 0.0}
+
+
+def system_notify(title, body):
+    try:
+        if os.name == "nt":
+            ps = (
+                "[Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime] > $null;"
+                "$x = [Windows.UI.Notifications.ToastNotificationManager]::GetTemplateContent([Windows.UI.Notifications.ToastTemplateType]::ToastText02);"
+                "$t = $x.GetElementsByTagName('text'); $t.Item(0).AppendChild($x.CreateTextNode($env:NT_T)) > $null; $t.Item(1).AppendChild($x.CreateTextNode($env:NT_B)) > $null;"
+                "$n = [Windows.UI.Notifications.ToastNotification]::new($x);"
+                r"[Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier('{1AC14E77-02E7-4E5D-B744-2EB1AE5198B7}\WindowsPowerShell\v1.0\powershell.exe').Show($n)"
+            )
+            subprocess.Popen(["powershell", "-NoProfile", "-WindowStyle", "Hidden", "-Command", ps], env={**os.environ, "NT_T": title, "NT_B": body},
+                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        elif sys.platform == "darwin":
+            script = 'on run argv\ndisplay notification (item 2 of argv) with title (item 1 of argv) sound name "Glass"\nend run'
+            subprocess.Popen(["osascript", "-e", script, title, body])
+        else:
+            subprocess.Popen(["notify-send", title, body])
+    except OSError:
+        pass
+
+
+def _timer_loop():
+    while True:
+        time.sleep(2)
+        now = time.time() * 1000
+        due = [a for a in TIMER["alarms"] if a["at"] <= now]
+        if not due:
+            continue
+        TIMER["alarms"] = [a for a in TIMER["alarms"] if a["at"] > now]
+        if time.time() - TIMER["seen"] > 12:  # the window is closed: it cannot chime, so the app does
+            a = due[-1]
+            system_notify("Notera focus timer", a.get("msg") or "Time is up")
+
+
+@app.route("/api/timer", methods=["POST"])
+def set_timer():
+    body = request.get_json(force=True, silent=True) or {}
+    alarms = body.get("alarms") or []
+    TIMER["alarms"] = [{"at": float(a["at"]), "msg": str(a.get("msg", ""))[:200]} for a in alarms if isinstance(a, dict) and isinstance(a.get("at"), (int, float))][:40]
+    return jsonify({"ok": True, "count": len(TIMER["alarms"])})
+
+
+@app.route("/api/state/patch", methods=["POST"])
+def patch_state():
+    """Save only what changed: the edited pages, the page order, and the small non-page settings.
+    If someone else saved in between, answer 409 so the client sends a full save, which merges."""
+    body = request.get_json(force=True, silent=True) or {}
+    changed, order, base = body.get("pages") or [], body.get("order"), body.get("_rev")
+    if not isinstance(changed, list) or not isinstance(order, list) or not order or not base:
+        return jsonify({"ok": False, "error": "Bad patch."}), 400
+    with _state_lock:
+        if not PAGES_FILE.exists() or base != file_rev():
+            return jsonify({"ok": False, "conflict": True}), 409
+        cur = load_state()
+        known = {p["id"]: p for p in cur.get("pages", [])}
+        known.update({p["id"]: p for p in changed if isinstance(p, dict) and isinstance(p.get("id"), str)})
+        state = {**cur, **(body.get("rest") or {})}
+        state["pages"] = [known[i] for i in order if i in known]
+        if isinstance(body.get("trash"), list):
+            state["trash"] = body["trash"]
+        err = validate_state(state)
+        if err:
+            return jsonify({"ok": False, "error": err}), 400
+        save_state(state)
+        rev = file_rev()
+    _kick.set()
+    return jsonify({"ok": True, "rev": rev})
 
 
 @app.route("/api/me", methods=["GET", "POST"])
@@ -1531,6 +1607,7 @@ if __name__ == "__main__":
         pass
     threading.Thread(target=_sync_loop, daemon=True).start()
     threading.Thread(target=_net_loop, daemon=True).start()
+    threading.Thread(target=_timer_loop, daemon=True).start()
     if "--open" in sys.argv:
         threading.Timer(1.2, open_app, [nice]).start()
     if get_net().get("host"):

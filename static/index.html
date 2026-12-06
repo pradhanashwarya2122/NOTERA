@@ -1142,7 +1142,7 @@ body.fun .imgf:not(.x)::before{content:'';position:absolute;top:-9px;left:50%;wi
 .hb.c8{background:color-mix(in srgb,var(--pink) 12%,var(--bg));color:var(--pink)}
 
 .rdtabs{display:inline-flex;gap:4px;margin-top:10px;padding:3px;border:1px solid var(--ln);border-radius:10px;background:var(--veil1)}.rdtabs button{padding:5px 14px;border-radius:10px;font:600 13px var(--ui);color:var(--mut);transition:all .2s}.rdtabs button.on{background:var(--bg);color:var(--tx);box-shadow:0 1px 4px rgba(0,0,0,.12)}
-.pm{font:600 11px var(--ui);font-style:normal;padding:1px 7px;border-radius:99px;margin-left:6px;background:color-mix(in srgb,var(--purple) 14%,transparent);color:var(--purple)}
+em.pm{font:600 11px var(--ui);font-style:normal;padding:1px 7px;border-radius:99px;margin-left:6px;background:color-mix(in srgb,var(--purple) 14%,transparent);color:var(--purple)}
 
 .plan{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-bottom:26px}
 .pl{display:flex;align-items:center;gap:12px;text-align:left;padding:14px 16px;border:1px solid var(--ln);border-radius:14px;color:var(--tx);background:linear-gradient(135deg,color-mix(in srgb,var(--pc) 9%,var(--bg)),var(--bg));transition:transform .3s cubic-bezier(.34,1.56,.64,1),box-shadow .25s}
@@ -1342,6 +1342,36 @@ body.insv.wall .home .hlibt{background:rgba(255,255,255,.1)!important}
 
 body.insv.wall #ed{padding:64px 40px 140px!important;max-width:960px!important;margin:0 auto}
 body.insv .home #hback svg{transform:rotate(180deg)}
+
+mark{background:color-mix(in srgb,var(--y) 28%,transparent);color:inherit;border-radius:3px;padding:0 1px}
+.pgsn{font:400 12px/1.4 var(--ui);color:var(--mut);padding:0 10px 8px 46px;margin-top:-2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#qs .qs{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* ---------- calm page header: title first; tools appear when you reach for them ---------- */
+#pm.pm{font:400 12px var(--ui);color:var(--mut);opacity:.75;background:none;padding:0;margin:4px 0 6px;letter-spacing:.1px}
+#tr{margin-bottom:26px;gap:6px}
+#tr input,#tr .mseg,#tr .revb:not(.due){opacity:0;transition:opacity .25s ease}
+#ed:has(#ted:hover) #tr>*,#tr:hover>*,#tr:focus-within>*,#ed:has(#pm:hover) #tr>*{opacity:1}
+@media (hover:none){#tr input,#tr .mseg,#tr .revb{opacity:1}}
+#tr .mseg{background:var(--veil1);border-radius:999px;padding:2px}
+#tr .mseg button{border-radius:999px;padding:2px 10px;font:500 12px var(--ui)}
+#tr .revb{border-radius:999px;font:500 12px var(--ui);padding:2px 10px;background:var(--veil1);color:var(--mut)}
+#tr .revb.due{background:color-mix(in srgb,var(--y) 14%,transparent);color:var(--y)}
+#tr input{width:70px;font:400 12.5px var(--ui);background:none;border:0;outline:0;color:var(--mut)}
+
+.cvw{display:inline-flex;padding:2px;border-radius:999px;background:var(--veil1)}.cvw button{padding:3px 9px;border-radius:999px;font:500 11.5px var(--ui);color:var(--mut)}.cvw button.on{background:var(--panel);color:var(--tx);box-shadow:var(--sh1)}
+.calh b{font-size:14px}
+.cweek{display:flex;flex-direction:column;gap:4px}.cweek.slider{animation:calR .35s var(--smooth,ease)}.cweek.slidel{animation:calL .35s var(--smooth,ease)}
+.cwd{display:flex;gap:10px;align-items:flex-start;text-align:left;padding:7px 8px;border-radius:12px;transition:background-color .15s}
+.cwd:hover{background:var(--veil1)}.cwd.sel{background:var(--veil2)}
+.cwh{display:flex;flex-direction:column;align-items:center;width:34px;flex-shrink:0}.cwh b{font:600 10.5px var(--ui);color:var(--mut);text-transform:uppercase}.cwh i{font:500 17px var(--ui);font-style:normal;font-variant-numeric:tabular-nums}
+.cwd.td .cwh i{color:var(--y);font-weight:700}
+.cwl{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1;padding-top:2px}.cwl em{font:400 12.5px/1.4 var(--ui);font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cwl em u{text-decoration:none;color:var(--y);font-weight:600;font-size:11.5px}.cwl em.dn{color:var(--mut);text-decoration:line-through}.cwl em.none,.cwl em.more{color:var(--mut)}
+.cit{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.cpl{align-self:flex-start;display:inline-flex;align-items:center;gap:4px;padding:1px 8px;border-radius:999px;background:color-mix(in srgb,var(--y) 12%,transparent);color:var(--y);font:500 11.5px var(--ui);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tk .lnk.on{opacity:1;color:var(--y)}
+.cpick{display:flex;flex-direction:column;gap:2px;padding:6px;border-radius:10px;background:var(--veil1)}.cpick input{padding:6px 8px;border-radius:8px;border:1px solid var(--ln);background:var(--panel);color:var(--tx);font:400 12.5px var(--ui);outline:0}
+.cpick button{text-align:left;padding:5px 8px;border-radius:7px;font:400 12.5px var(--ui);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cpick button:hover{background:var(--veil2)}.cpick button[data-pid=""]{color:var(--er,#e5484d)}
 </style>
 <link rel="stylesheet" href="premium.css">
 </head><body>
@@ -1450,14 +1480,24 @@ let rev=null,snapMap={},dirty=false,saving=false,lastInput=0,syncInfo={status:'o
 const pj=p=>{const{mt,...r}=p;return JSON.stringify(r)};
 const baseline=()=>{snapMap={};S.pages.forEach(p=>snapMap[p.id]=pj(p))};
 /* every page remembers when it was last edited (mt) so two laptops can merge page by page */
-function stamp(){S.pages.forEach(p=>{const j=pj(p);if(snapMap[p.id]!==j){p.mt=Date.now();snapMap[p.id]=j}})}
-function adopt(st){const id=cur;rev=st._rev||rev;delete st._rev;S=st;lastSnap=null;if(!P(id))cur=S.pages[0]?.id;baseline()}
+let pend=new Set(),fullNext=true,trashSig=null,lastCopy=0;
+function stamp(){S.pages.forEach(p=>{const j=pj(p);if(snapMap[p.id]!==j){p.mt=Date.now();snapMap[p.id]=j;pend.add(p.id)}})}
+function adopt(st){const id=cur;rev=st._rev||rev;delete st._rev;S=st;lastSnap=null;if(!P(id))cur=S.pages[0]?.id;baseline();pend.clear();fullNext=false;trashSig=(S.trash||[]).map(t=>t.id).join(',')}
 /* offline copy: every save is written to this browser's IndexedDB first, so nothing is lost if app.py stops. A copy marked dirty never reached the server */
 const localCopy={ok:false,db:null,
  open(){if(this.db)return this.db;this.db=new Promise(res=>{try{const q=indexedDB.open('notera-offline',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>{this.ok=true;res(q.result)};q.onerror=q.onblocked=()=>res(null)}catch(e){res(null)}});return this.db},
  async put(body,dirty){const db=await this.open();if(!db)return;await new Promise(r=>{try{const t=db.transaction('kv','readwrite');t.objectStore('kv').put({body,dirty,t:Date.now()},'state');t.oncomplete=t.onerror=t.onabort=r}catch(e){r()}})},
  async get(){const db=await this.open();if(!db)return null;return new Promise(r=>{try{const q=db.transaction('kv').objectStore('kv').get('state');q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null)}catch(e){r(null)}})}};
-async function save(now){dirty=true;clearTimeout(tm);const f=async()=>{saving=true;const slow=setTimeout(()=>{if(saving)setSaveStatus('Saving…')},600);let body;try{stamp();body=JSON.stringify({...S,_rev:rev});await localCopy.put(body,true);const r=await fetch('/api/state',{method:'POST',headers:{'Content-Type':'application/json'},body});if(!r.ok)throw 0;const d=await r.json();rev=d.rev;clearTimeout(save.retry);if(d.state){adopt({...d.state,_rev:d.rev});render()}dirty=false;clearTimeout(slow);setSaveStatus('Saved');localCopy.put(d.state?JSON.stringify({...S,_rev:rev}):body,false)}catch(e){clearTimeout(slow);setSaveStatus(localCopy.ok?'Offline — kept on this device, will sync when the app is back':'Not saved — will retry. Your text is still here.',true);clearTimeout(save.retry);save.retry=setTimeout(()=>{if(!saving)save(1)},5000)}saving=false};
+async function save(now){dirty=true;clearTimeout(tm);const f=async()=>{saving=true;const slow=setTimeout(()=>{if(saving)setSaveStatus('Saving…')},600);let sent=[];try{stamp();let r=null,d=null;
+  /* fast path: only the pages that changed since the last save, plus the page order and small settings */
+  if(!fullNext&&rev){sent=[...pend];pend.clear();const ts=(S.trash||[]).map(t=>t.id).join(','),{pages:_p,trash:_t,...rest}=S,pb={_rev:rev,pages:S.pages.filter(x=>sent.includes(x.id)),order:S.pages.map(x=>x.id),rest};if(ts!==trashSig)pb.trash=S.trash||[];
+   r=await fetch('/api/state/patch',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(pb)});if(r.ok){d=await r.json();trashSig=ts}else{sent.forEach(i=>pend.add(i));sent=[]}}
+  /* full save: first save, after a conflict, or when the fast path is not available. The server merges page by page */
+  if(!d){sent=[...pend];pend.clear();r=await fetch('/api/state',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...S,_rev:rev})});if(!r.ok)throw 0;d=await r.json();fullNext=false;trashSig=(S.trash||[]).map(t=>t.id).join(',')}
+  rev=d.rev;clearTimeout(save.retry);if(d.state){adopt({...d.state,_rev:d.rev});render()}dirty=false;clearTimeout(slow);setSaveStatus('Saved');
+  /* keep a recent offline copy without paying for it on every keystroke */
+  if(Date.now()-lastCopy>20000){lastCopy=Date.now();(window.requestIdleCallback||setTimeout)(()=>localCopy.put(JSON.stringify({...S,_rev:rev}),false),{timeout:3000})}}
+ catch(e){sent.forEach(i=>pend.add(i));clearTimeout(slow);localCopy.put(JSON.stringify({...S,_rev:rev}),true);setSaveStatus(localCopy.ok?'Offline — kept on this device, will sync when the app is back':'Not saved — will retry. Your text is still here.',true);clearTimeout(save.retry);save.retry=setTimeout(()=>{if(!saving)save(1)},5000)}saving=false};
  if(now)await f();else tm=setTimeout(f,400)}
 /* in-app sheets instead of the browser's alert/confirm/prompt: keep focus and the text selection, Esc cancels, Enter confirms */
 function _sheet(o){return new Promise(res=>{const sel=getSelection(),rg=sel.rangeCount?sel.getRangeAt(0).cloneRange():null,prevF=document.activeElement,isIn=o.input!=null;
@@ -1478,7 +1518,7 @@ function toast(t){const e=$('#toast');e.textContent=t;e.className='s';clearTimeo
 const P=id=>S.pages.find(p=>p.id===id),page=()=>P(cur);
 const kids=id=>S.pages.filter(p=>p.parent===id);
 function plain(p){return p.title+' '+p.tags.join(' ')+' '+p.blocks.map(b=>(b.h||'').replace(/<[^>]*>/g,' ')).join(' ')}
-function match(p){return(!tagF||p.tags.includes(tagF))&&(!q||plain(p).toLowerCase().includes(q))}
+function match(p){return(!tagF||p.tags.includes(tagF))&&(!q||((p.title||'')+' '+p.tags.join(' ')+' '+p.blocks.map(blockText).join(' ')).toLowerCase().includes(q))}
 const pagesOpen=()=>{try{return localStorage.getItem('nt.pagesOpen')==='1'}catch(e){return false}};
 function renderSide(){
  const tags=[...new Set(S.pages.flatMap(p=>p.tags))].sort();
@@ -1493,7 +1533,7 @@ function renderSide(){
  if(shr.length)h+='<div class="sec">Shared</div>'+shr.map(p=>row(p,0).split('</div>')[0]+'</div>').join('');
  if(fav.length)h+='<div class="sec">Favorites</div>'+fav.map(p=>row(p,0).split('</div>')[0]+'</div>').join('');
  const po=!!filt||pagesOpen();h+='<div class="sec secp'+(po?' open':'')+'" title="Show or hide your pages"><span class="cv">'+ic('chev',11)+'</span>Pages <span class="n">'+S.pages.filter(p=>!p.folder).length+'</span><span class="lb secl" title="Open the library to organise every page">'+ic('expand',13)+'</span></div>';
- h+='<div class="pgs'+(po?' open':'')+'"><div>'+(filt?S.pages.filter(match).map(p=>row(p,0).split('</div>')[0]+'</div>').join(''):S.pages.filter(p=>!p.parent).map(p=>row(p,0)).join(''))+'</div></div>';
+ h+='<div class="pgs'+(po?' open':'')+'"><div>'+(filt?S.pages.filter(match).map(p=>{let sn='';if(q){const tk=q.split(/\s+/);for(const b of p.blocks){const tx=blockText(b);if(tx.toLowerCase().includes(tk[0])){sn='<div class="pgsn">'+markHits(snipAround(tx,tk),q)+'</div>';break}}}return row(p,0).split('</div>')[0]+'</div>'+sn}).join(''):S.pages.filter(p=>!p.parent).map(p=>row(p,0)).join(''))+'</div></div>';
  const t=$('#tree');t.innerHTML=h+trashHtml();pgExtras(t);t.querySelectorAll('.secl').forEach(e=>e.onclick=ev=>{ev.stopPropagation();openLibrary()});{const sp=t.querySelector('.secp');if(sp)sp.onclick=()=>{const o=!pagesOpen();try{localStorage.setItem('nt.pagesOpen',o?'1':'0')}catch(e){}sp.classList.toggle('open',o);t.querySelector('.pgs').classList.toggle('open',o)}}wireRename(t);reviewBadge();
  t.querySelectorAll('.pg').forEach(e=>e.onclick=ev=>{const b=ev.target.closest('button'),a=ev.target.closest('[data-a]'),id=e.dataset.id;
   if(b){ev.stopPropagation();if(b.dataset.f){P(id).fav=!P(id).fav;save();renderSide()}else if(b.dataset.s)newPage(id);else if(b.dataset.d)delPage(id);else if(b.dataset.sh)toggleShare(id);else if(b.dataset.nf)newFolder(id);return}
@@ -3307,6 +3347,13 @@ const stripH=h=>(h||'').replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').replace(/
 function noteRecent(id){try{const r=JSON.parse(localStorage.getItem('nt.recent')||'[]').filter(x=>x!==id);r.unshift(id);localStorage.setItem('nt.recent',JSON.stringify(r.slice(0,12)))}catch(e){}}
 function pagePath(pg){const t=[];let x=pg,g=0;while(x&&g++<6){t.unshift(x.title||'Untitled');x=P(x.parent)}return t}
 let qsSel=0,qsItems=[];
+/* the readable text of any block, for search */
+function blockText(b){return[(b.h||''),(b.body||''),(b.c1||''),(b.c2||''),(b.a||''),...(b.rows||[]).flat()].join(' ').replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&').replace(/\s+/g,' ').trim()}
+function snipAround(txt,toks){const lo=txt.toLowerCase(),at=Math.max(0,lo.indexOf(toks[0])),st=Math.max(0,at-40);return(st?'\u2026':'')+txt.slice(st,st+120)+(st+120<txt.length?'\u2026':'')}
+/* safe highlight: escape first, then wrap each search word */
+function markHits(text,q){const toks=(q||'').toLowerCase().split(/\s+/).filter(t=>t.length>1&&t.indexOf(':')<0);if(!toks.length)return esc(text);
+ const lo=text.toLowerCase(),hit=new Array(text.length).fill(false);toks.forEach(t=>{let k=lo.indexOf(t);while(k>=0){for(let m=k;m<k+t.length;m++)hit[m]=true;k=lo.indexOf(t,k+t.length)}});
+ let out='',on=false;for(let k=0;k<text.length;k++){if(hit[k]!==on){out+=hit[k]?'<mark>':'</mark>';on=hit[k]}out+=esc(text[k])}return out+(on?'</mark>':'')}
 function qsSearch(q){const flt={};q=q.replace(/\b(code|card|problem|lang|tag|is):(\S*)/gi,(m,k,v)=>{flt[k.toLowerCase()]=(v||'').toLowerCase();return''}).trim().toLowerCase();const hasF=Object.keys(flt).length>0;
  if(!q&&!hasF){let r=[];try{r=JSON.parse(localStorage.getItem('nt.recent')||'[]')}catch(e){}
   const seen=new Set(),out=[];r.concat(S.pages.map(x=>x.id)).forEach(id=>{const pg=P(id);if(pg&&!seen.has(id)){seen.add(id);out.push({k:'p',p:pg,t:pg.title||'Untitled',sub:pagePath(pg).slice(0,-1).join(' › ')||(id===cur?'Current page':'Recent')})}});return out.slice(0,9)}
@@ -3321,11 +3368,12 @@ function qsSearch(q){const flt={};q=q.replace(/\b(code|card|problem|lang|tag|is)
    if(b.t==='qa'&&(flt.card!==undefined||(!only&&toks.length))&&!flt.lang){const tx=stripH((b.h||'')+' '+(b.a||'')).toLowerCase();if(has(tx))res.push([3.5,{k:'q',p:pg,id:b.id,t:stripH(b.h||'').slice(0,70)||'Flashcard',sub:'Flashcard · '+ptl}])}
    if(b.t==='lc'&&(flt.problem!==undefined||(!only&&toks.length))&&!flt.lang){const tx=(ptl+' '+(b.num||'')+' '+(b.url||'')+' '+(b.rel||'')+' '+(b.status||'')+' '+(b.diff||'')+' '+pg.tags.join(' ')).toLowerCase();if(has(tx))res.push([2.5,{k:'l',p:pg,id:b.id,t:ptl,sub:'Problem · '+(b.status||'Not started')+' · '+(b.diff||'')}])}})});
  if(!flt.card&&!flt.problem&&(flt.code!==undefined||(!only&&toks.length)))snippets().forEach(sn=>{const tx=(sn.title+' '+sn.code).toLowerCase();if(has(tx)&&(!flt.lang||normLang(sn.lang)===normLang(flt.lang)))res.push([4,{k:'s',sn,t:sn.title,sub:'Saved snippet · '+((LANGS[sn.lang]||{}).n||sn.lang)+' · press Enter to insert on this page'}])});
- if(res.length<8&&toks.length&&!only)S.pages.forEach(pg=>{if(res.some(r=>r[1].p===pg&&r[1].k==='p'))return;const pl=plain(pg).toLowerCase();
-  if(has(pl)){const at=Math.max(0,pl.indexOf(toks[0])-30),raw=plain(pg).slice(at,at+90).replace(/\s+/g,' ');res.push([5,{k:'b',p:pg,t:pg.title||'Untitled',sub:'…'+raw+'…'}])}});
+ if(toks.length&&!only)S.pages.forEach(pg=>{if(flt.tag&&!pg.tags.some(t=>t.toLowerCase().includes(flt.tag)))return;let n=0;const ptl=pg.title||'Untitled';
+  pg.blocks.forEach(b=>{if(n>=3||b.t==='code'||b.t==='qa'||b.t==='lc'||headLvl(b))return;const txt=blockText(b);if(!txt)return;const lo=txt.toLowerCase();if(!has(lo))return;n++;
+   res.push([5+n/10,{k:'b',p:pg,id:b.id,t:ptl,sub:snipAround(txt,toks)}])})});
  res.sort((a,b)=>a[0]-b[0]);const out=res.slice(0,14).map(r=>r[1]);if(q&&!hasF)out.push({k:'new',t:'Create page “'+q+'”',sub:'New page',q});return out}
 function qsDraw(){const l=$('#qsl');const ico={p:'doc',h:'doc',b:'doc',c:'code',q:'card',l:'rev',s:'code',new:'plus'};
- l.innerHTML=qsItems.map((it,i)=>`<div class="qi${i===qsSel?' on':''}" data-i="${i}"><span class="qic">${ic(ico[it.k]||'doc',15)}</span><span class="qt">${esc(it.t)}</span><span class="qs">${esc(it.sub||'')}</span></div>`).join('');
+ l.innerHTML=qsItems.map((it,i)=>`<div class="qi${i===qsSel?' on':''}" data-i="${i}"><span class="qic">${ic(ico[it.k]||'doc',15)}</span><span class="qt">${markHits(it.t,$('#qsi').value)}</span><span class="qs">${markHits(it.sub||'',$('#qsi').value)}</span></div>`).join('');
  l.querySelectorAll('.qi').forEach(e=>{e.onmousemove=()=>{if(qsSel!==+e.dataset.i){qsSel=+e.dataset.i;l.querySelectorAll('.qi').forEach((x,k)=>x.classList.toggle('on',k===qsSel))}};e.onclick=()=>qsGo(qsItems[+e.dataset.i])});
  const on=l.querySelector('.on');if(on)on.scrollIntoView({block:'nearest'})}
 function qsGo(it){if(!it)return;closeQS();homeOn=false;
@@ -3420,10 +3468,15 @@ const total=()=>(T.phase==='break'?D().pomo.brk:D().pomo.focus)*60000;
 function chime(){try{const a=new (window.AudioContext||window.webkitAudioContext)();[0,.18,.36].forEach((t,i)=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=[660,880,990][i];o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(.0001,a.currentTime+t);g.gain.exponentialRampToValueAtTime(.18,a.currentTime+t+.02);g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+t+.6);o.start(a.currentTime+t);o.stop(a.currentTime+t+.65)})}catch(e){}}
 function notify(msg){chime();toast(msg);try{if(document.hidden&&window.Notification&&Notification.permission==='granted')new Notification('Notera',{body:msg})}catch(e){}}
 function logIt(kind,min){const d=D();d.log.push({id:uid(),t:Date.now(),k:kind,m:Math.round(min)});if(d.log.length>600)d.log.splice(0,d.log.length-600);save()}
-function start(phase){const d=D();T={phase,n:T.n||0,endAt:Date.now()+(phase==='break'?d.pomo.brk:d.pomo.focus)*60000,startAt:Date.now()};if(phase==='focus'&&!T.n)T.n=1;LS.set(T);try{if(window.Notification&&Notification.permission==='default')Notification.requestPermission()}catch(e){}draw()}
-function finish(){const d=D();if(T.phase==='focus'){logIt('focus',d.pomo.focus);if(T.n>=d.pomo.sessions){notify('All '+d.pomo.sessions+' sessions done. Great work, take a long rest.');T={phase:'idle',n:0};LS.set(null);draw();return}notify('Session '+T.n+' done. Break for '+d.pomo.brk+' minutes.');start('break')}
- else{logIt('break',(Date.now()-(T.startAt||Date.now()))/60000||d.pomo.brk);T.n++;notify('Break over. Session '+T.n+' of '+d.pomo.sessions+'.');start('focus')}}
-function tick(){if(T.phase!=='idle'&&!T.paused&&left()<=0)finish();const f=$('#dkf');if(!f)return;const run=T.phase!=='idle';
+function start(phase,from){const d=D(),t0=from||Date.now();T={phase,n:T.n||0,endAt:t0+(phase==='break'?d.pomo.brk:d.pomo.focus)*60000,startAt:t0};if(phase==='focus'&&!T.n)T.n=1;LS.set(T);if(!from){try{if(window.Notification&&Notification.permission==='default')Notification.requestPermission()}catch(e){}}schedule();draw()}
+/* tell the app about every upcoming change, so it can notify you even with this window closed */
+function schedule(){const d=D(),al=[];if(T.phase!=='idle'&&!T.paused){let at=T.endAt,ph=T.phase,n=T.n;
+  while(al.length<30){if(ph==='focus'){if(n>=d.pomo.sessions){al.push({at,msg:'All '+d.pomo.sessions+' sessions done. Great work, take a long rest.'});break}al.push({at,msg:'Session '+n+' done. Break for '+d.pomo.brk+' minutes.'});ph='break';at+=d.pomo.brk*60000}else{n++;al.push({at,msg:'Break over. Session '+n+' of '+d.pomo.sessions+' starts now.'});ph='focus';at+=d.pomo.focus*60000}}}
+ fetch('/api/timer',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({alarms:al})}).catch(()=>{})}
+/* phases chain from the planned end time, so a closed window catches up exactly when it reopens */
+function finish(quiet){const d=D(),base=T.endAt,say=quiet?()=>{}:notify;if(T.phase==='focus'){logIt('focus',d.pomo.focus);if(T.n>=d.pomo.sessions){say('All '+d.pomo.sessions+' sessions done. Great work, take a long rest.');T={phase:'idle',n:0};LS.set(null);schedule();draw();return}say('Session '+T.n+' done. Break for '+d.pomo.brk+' minutes.');start('break',base)}
+ else{logIt('break',d.pomo.brk);T.n++;say('Break over. Session '+T.n+' of '+d.pomo.sessions+'.');start('focus',base)}}
+function tick(){if(T.phase!=='idle'&&!T.paused&&left()<=0){let g=0;while(T.phase!=='idle'&&left()<=0&&g++<40)finish(left()<-15000);if(g>1)toast('Welcome back. The timer kept going while the window was closed.')}const f=$('#dkf');if(!f)return;const run=T.phase!=='idle';
  f.className=run&&!T.paused?(T.phase==='break'?'brk':'run'):'';f.innerHTML=ic(T.phase==='break'?'sun':'clock',15)+(run?'<span>'+fmt(left())+'</span>':'');
  document.title=run&&!T.paused?(T.phase==='break'?'Break ':'')+fmt(left())+' \u00b7 Notera':'Notera';
  if(panel.classList.contains('show')&&tab==='focus'){const b=panel.querySelector('.pt b'),r=panel.querySelector('.pr');if(b)b.textContent=fmt(left());if(r)r.style.strokeDashoffset=String(540*(1-Math.max(0,left())/total()))}}
@@ -3439,7 +3492,7 @@ function addTasks(list){if(!list.length)return;D().tasks.push(...list);save();ba
 
 /* calendar: a month you can plan. Each day holds its own tasks, optionally with a time ("9am review trees" or "14:30 mock") */
 const dk=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-let calM=new Date();calM.setDate(1);let calSel=dk(new Date()),calDir=0;
+let calM=new Date();calM.setDate(1);let calSel=dk(new Date()),calDir=0,calView=(()=>{try{return localStorage.getItem('nt.calv')||'month'}catch(e){return'month'}})(),linking=null;
 const CAL=()=>{const d=D();d.cal=d.cal||{};return d.cal};
 function parseTime(t){const m=t.match(/^\s*(\d{1,2})(?:[:.](\d{2}))?\s*(am|pm)?\b\s*[-\u2013:]?\s*/i);if(!m||(!m[2]&&!m[3]))return{t:t.trim()};let h=+m[1],mi=+(m[2]||0);if(m[3]){const pm=/pm/i.test(m[3]);if(h===12)h=pm?12:0;else if(pm)h+=12}if(h>23||mi>59)return{t:t.trim()};return{time:String(h).padStart(2,'0')+':'+String(mi).padStart(2,'0'),t:t.slice(m[0].length).trim()||t.trim()}}
 const fmtTime=t=>{if(!t)return'';const [h,m]=t.split(':').map(Number);return new Date(2000,0,1,h,m).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})};
@@ -3448,19 +3501,27 @@ function drawCal(B){const C=CAL(),y=calM.getFullYear(),m=calM.getMonth(),first=n
  const cells=[];for(let i=0;i<start;i++)cells.push('<i></i>');
  for(let d=1;d<=days;d++){const k=dk(new Date(y,m,d)),it=C[k]||[],open=it.filter(x=>!x.done).length;cells.push('<button class="cd'+(k===today?' td':'')+(k===calSel?' sel':'')+(it.length&&!open?' alldone':'')+'" data-k="'+k+'">'+d+(it.length?'<span class="cdots">'+'<b></b>'.repeat(Math.min(3,it.length))+'</span>':'')+'</button>')}
  const items=C[calSel]||[],sd=new Date(calSel+'T12:00:00');
- B.innerHTML='<div class="calh"><button class="b" id="cpv" aria-label="Previous month">\u2039</button><b>'+calM.toLocaleDateString(undefined,{month:'long',year:'numeric'})+'</b><button class="b" id="ctd">Today</button><button class="b" id="cnx" aria-label="Next month">\u203a</button></div>'
- +'<div class="cgrid'+(calDir?' slide'+(calDir>0?'r':'l'):'')+'">'+['M','T','W','T','F','S','S'].map(x=>'<span>'+x+'</span>').join('')+cells.join('')+'</div>'
+ const wk0=new Date(sd);wk0.setDate(sd.getDate()-((sd.getDay()+6)%7));const wdays=Array.from({length:7},(_,i)=>{const x=new Date(wk0);x.setDate(wk0.getDate()+i);return x});
+ const head=calView==='week'?wdays[0].toLocaleDateString(undefined,{day:'numeric',month:'short'})+' \u2013 '+wdays[6].toLocaleDateString(undefined,{day:'numeric',month:'short'}):calM.toLocaleDateString(undefined,{month:'long',year:'numeric'});
+ B.innerHTML='<div class="calh"><button class="b" id="cpv" aria-label="Previous">\u2039</button><b>'+head+'</b><span class="cvw"><button data-v="month" class="'+(calView==='month'?'on':'')+'">Month</button><button data-v="week" class="'+(calView==='week'?'on':'')+'">Week</button></span><button class="b" id="ctd">Today</button><button class="b" id="cnx" aria-label="Next">\u203a</button></div>'
+ +(calView==='week'?'<div class="cweek'+(calDir?' slide'+(calDir>0?'r':'l'):'')+'">'+wdays.map(x=>{const k=dk(x),L=C[k]||[];return'<button class="cwd'+(k===today?' td':'')+(k===calSel?' sel':'')+'" data-k="'+k+'"><span class="cwh"><b>'+x.toLocaleDateString(undefined,{weekday:'short'})+'</b><i>'+x.getDate()+'</i></span><span class="cwl">'+(L.length?L.slice(0,4).map(it=>'<em class="'+(it.done?'dn':'')+'">'+(it.time?'<u>'+fmtTime(it.time)+'</u> ':'')+esc(it.t)+'</em>').join('')+(L.length>4?'<em class="more">+'+(L.length-4)+' more</em>':''):'<em class="none">Free</em>')+'</span></button>'}).join('')+'</div>'
+  :'<div class="cgrid'+(calDir?' slide'+(calDir>0?'r':'l'):'')+'">'+['M','T','W','T','F','S','S'].map(x=>'<span>'+x+'</span>').join('')+cells.join('')+'</div>')
  +'<div class="cday"><div class="tsub">'+sd.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'})+(items.length?' \u00b7 '+items.filter(x=>x.done).length+'/'+items.length+' done':'')+'</div>'
- +'<div class="tklist">'+(items.length?items.map(x=>'<div class="tk'+(x.done?' done':'')+'" data-id="'+x.id+'"><button class="cb" aria-label="Done"></button>'+(x.time?'<span class="ctm">'+fmtTime(x.time)+'</span>':'')+'<div class="tx" contenteditable="plaintext-only" spellcheck="false">'+esc(x.t)+'</div><button class="x" title="Remove">\u00d7</button></div>').join(''):'<div class="tsub" style="padding:6px">Nothing planned. Add something, or paste a list.</div>')+'</div>'
+ +'<div class="tklist">'+(items.length?items.map(x=>'<div class="tk'+(x.done?' done':'')+'" data-id="'+x.id+'"><button class="cb" aria-label="Done"></button>'+(x.time?'<span class="ctm">'+fmtTime(x.time)+'</span>':'')+'<div class="cit"><div class="tx" contenteditable="plaintext-only" spellcheck="false">'+esc(x.t)+'</div>'+(x.pid&&P(x.pid)?'<button class="cpl" data-open="'+x.pid+'">'+ic('doc',12)+' '+esc(P(x.pid).title||'Untitled')+'</button>':'')+(linking===x.id?'<div class="cpick"><input placeholder="Find a page to link" id="cpq"><div id="cpr"></div></div>':'')+'</div><button class="x lnk'+(x.pid?' on':'')+'" title="'+(x.pid?'Change or remove the linked page':'Link a page')+'">'+ic('doc',13)+'</button><button class="x" data-rm="1" title="Remove">\u00d7</button></div>').join(''):'<div class="tsub" style="padding:6px">Nothing planned. Add something, or paste a list.</div>')+'</div>'
  +'<div class="tkadd"><input id="cin" placeholder="Add for this day, e.g. 9am review trees"></div>'
  +'<textarea class="tkpaste" id="cpaste" placeholder="Paste a plan for this day. Each line becomes an item; times at the start are understood."></textarea></div>';
  calDir=0;
- B.querySelectorAll('.cd').forEach(b=>b.onclick=()=>{calSel=b.dataset.k;drawCal(B)});
- $('#cpv').onclick=()=>{calM=new Date(y,m-1,1);calDir=-1;drawCal(B)};$('#cnx').onclick=()=>{calM=new Date(y,m+1,1);calDir=1;drawCal(B)};
+ B.querySelectorAll('.cd,.cwd').forEach(b=>b.onclick=()=>{calSel=b.dataset.k;drawCal(B)});
+ B.querySelectorAll('.cvw button').forEach(b=>b.onclick=()=>{calView=b.dataset.v;try{localStorage.setItem('nt.calv',calView)}catch(e){}const x=new Date(calSel+'T12:00:00');calM=new Date(x.getFullYear(),x.getMonth(),1);drawCal(B)});
+ const shiftWeek=n=>{const x=new Date(calSel+'T12:00:00');x.setDate(x.getDate()+7*n);calSel=dk(x);calM=new Date(x.getFullYear(),x.getMonth(),1);calDir=n;drawCal(B)};
+ $('#cpv').onclick=()=>{if(calView==='week')return shiftWeek(-1);calM=new Date(y,m-1,1);calDir=-1;drawCal(B)};$('#cnx').onclick=()=>{if(calView==='week')return shiftWeek(1);calM=new Date(y,m+1,1);calDir=1;drawCal(B)};
  $('#ctd').onclick=()=>{const n=new Date();calDir=n<calM?-1:1;calM=new Date(n.getFullYear(),n.getMonth(),1);calSel=dk(n);drawCal(B)};
  B.querySelectorAll('.cday .tk').forEach(r=>{const x=items.find(i=>i.id===r.dataset.id);
   r.querySelector('.cb').onclick=()=>{x.done=!x.done;save();drawCal(B)};
-  r.querySelector('.x').onclick=()=>{const L=C[calSel],i=L.indexOf(x);L.splice(i,1);if(!L.length)delete C[calSel];save();drawCal(B);toast('Removed','Undo',()=>{(C[calSel]=C[calSel]||[]).splice(i,0,x);save();drawCal(B)})};
+  r.querySelector('.lnk').onclick=()=>{linking=linking===x.id?null:x.id;drawCal(B);const q=$('#cpq');if(!q)return;const list=()=>{const t=q.value.trim().toLowerCase(),ps=S.pages.filter(pg=>!pg.folder&&(!t||(pg.title||'').toLowerCase().includes(t))).sort((a,b)=>(b.mt||0)-(a.mt||0)).slice(0,6);
+    $('#cpr').innerHTML=(x.pid?'<button data-pid="">Remove link</button>':'')+ps.map(pg=>'<button data-pid="'+pg.id+'">'+esc(pg.title||'Untitled')+'</button>').join('');$('#cpr').querySelectorAll('button').forEach(b=>b.onclick=()=>{x.pid=b.dataset.pid||undefined;linking=null;save();drawCal(B)})};q.oninput=list;q.onkeydown=e=>{if(e.key==='Escape'){e.stopPropagation();linking=null;drawCal(B)}else if(e.key==='Enter'){const b=$('#cpr button[data-pid]:not([data-pid=""])');if(b)b.click()}};list();q.focus()};
+  const op=r.querySelector('.cpl');if(op)op.onclick=()=>{panel.classList.remove('show');homeOn=false;cur=op.dataset.open;render()};
+  r.querySelector('[data-rm]').onclick=()=>{const L=C[calSel],i=L.indexOf(x);L.splice(i,1);if(!L.length)delete C[calSel];save();drawCal(B);toast('Removed','Undo',()=>{(C[calSel]=C[calSel]||[]).splice(i,0,x);save();drawCal(B)})};
   const t=r.querySelector('.tx');t.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();t.blur()}};t.onblur=()=>{const v=t.textContent.trim();if(v&&v!==x.t){x.t=v;save()}}});
  const ci=$('#cin');ci.onkeydown=e=>{if(e.key==='Enter'&&ci.value.trim()){addCal(calSel,[{t:ci.value.trim()}]);drawCal(B);$('#cin').focus()}};
  ci.onpaste=e=>{const t=e.clipboardData.getData('text/plain');if(/\n/.test(t.trim())){e.preventDefault();const a=addCal(calSel,parseTasks(t));drawCal(B);toast(a.length+' item'+(a.length===1?'':'s')+' added to '+sd.toLocaleDateString(undefined,{day:'numeric',month:'short'}))}};
@@ -3478,11 +3539,11 @@ function draw(){const d=D();badge();tick();
   +'<span class="tsub">Break</span><div style="display:flex;gap:6px;align-items:center"><div class="seg" id="pbr">'+[10,15].map(v=>'<button data-v="'+v+'" class="'+(P.brk===v?'on':'')+'">'+v+'</button>').join('')+'</div><input type="number" id="pbc" min="1" max="60" value="'+P.brk+'" title="Any break length"><span class="tsub">min</span></div>'
   +'<span class="tsub">Sessions</span><div class="seg" id="pse">'+[4,5,6].map(v=>'<button data-v="'+v+'" class="'+(P.sessions===v?'on':'')+'">'+v+'</button>').join('')+'</div></div>'
   +'<div><div class="tsub" style="margin-bottom:4px">Today \u00b7 '+fm+' min focus \u00b7 '+bm+' min break</div><div class="plog">'+(lg.length?lg.slice().reverse().map(x=>'<div><span>'+new Date(x.t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+'</span><em>'+(x.k==='focus'?'Focus':'Break')+'</em><input data-id="'+x.id+'" value="'+x.m+'" inputmode="numeric" title="Edit minutes">m</div>').join(''):'<div class="tsub">Nothing yet today. Your sessions and breaks show here, and you can edit the minutes.</div>')+'</div></div>';
-  const P2=v=>{Object.assign(d.pomo,v);save();if(T.phase==='idle')draw();else draw()};
+  const P2=v=>{Object.assign(d.pomo,v);save();schedule();draw()};
   if($('#pst'))$('#pst').onclick=()=>{T={phase:'idle',n:0};start('focus')};
-  if($('#ppa'))$('#ppa').onclick=()=>{if(T.paused){T.endAt=Date.now()+T.leftMs;T.paused=false}else{T.leftMs=left();T.paused=true}LS.set(T);draw()};
+  if($('#ppa'))$('#ppa').onclick=()=>{if(T.paused){T.endAt=Date.now()+T.leftMs;T.paused=false}else{T.leftMs=left();T.paused=true}LS.set(T);schedule();draw()};
   if($('#psk'))$('#psk').onclick=()=>{T.endAt=Date.now();T.paused=false;finish()};
-  if($('#prs'))$('#prs').onclick=async()=>{if(T.phase==='focus'&&!await ask('Stop this focus session? It will not be logged.',{ok:'Stop',danger:true}))return;T={phase:'idle',n:0};LS.set(null);draw()};
+  if($('#prs'))$('#prs').onclick=async()=>{if(T.phase==='focus'&&!await ask('Stop this focus session? It will not be logged.',{ok:'Stop',danger:true}))return;T={phase:'idle',n:0};LS.set(null);schedule();draw()};
   panel.querySelectorAll('#pfo button').forEach(b=>b.onclick=()=>P2({focus:+b.dataset.v,sessions:+b.dataset.v===45?5:6}));
   panel.querySelectorAll('#pbr button').forEach(b=>b.onclick=()=>P2({brk:+b.dataset.v}));
   $('#pbc').onchange=e=>{const v=Math.max(1,Math.min(60,parseInt(e.target.value,10)||d.pomo.brk));P2({brk:v})};
@@ -4048,7 +4109,7 @@ async function boot(){const lc=await localCopy.get();
  try{const r=await fetch('/api/state');if(!r.ok)throw 0;adopt(await r.json());setSaveStatus('Saved');
   /* edits that never reached the server last time: send them now, the server merges page by page */
   if(lc&&lc.dirty){try{const r2=await fetch('/api/state',{method:'POST',headers:{'Content-Type':'application/json'},body:lc.body});const d=await r2.json();if(d.ok){rev=d.rev;if(d.state)adopt({...d.state,_rev:d.rev});localCopy.put(JSON.stringify({...S,_rev:rev}),false);toast('Recovered edits made while the app was offline')}}catch(e){}}}
- catch(e){if(lc){try{adopt(JSON.parse(lc.body));setSaveStatus('Offline — using the copy on this device',true);dirty=true;save.retry=setTimeout(()=>save(1),5000)}catch(x){setSaveStatus('Could not load from server',true)}}else setSaveStatus('Could not load from server',true)}
+ catch(e){if(lc){try{adopt(JSON.parse(lc.body));fullNext=true;setSaveStatus('Offline — using the copy on this device',true);dirty=true;save.retry=setTimeout(()=>save(1),5000)}catch(x){setSaveStatus('Could not load from server',true)}}else setSaveStatus('Could not load from server',true)}
  /* a refresh returns to the same page; a fresh launch opens Home */
  let sv=null;try{sv=JSON.parse(sessionStorage.getItem('nt.view')||'null')}catch(e){}
  if(sv&&sv.c&&P(sv.c)){cur=sv.c;if(sv.h){homeOn=true;homeMode=sv.m==='lib'||sv.m==='road'?sv.m:'home';homeCur=cur}}else if(!(S.pages.length<=1&&!S.pages[0].title&&S.pages[0].blocks.length<=1)){homeOn=true;homeMode='home';homeCur=cur}

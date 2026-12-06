@@ -89,6 +89,20 @@ if plain:
     ok(r.status_code == 200 and r.mimetype == "text/markdown" and "filename*=UTF-8''" in r.headers["Content-Disposition"], "a text-only page exports as a .md file")
 ok(c.get("/api/export/page/nope").status_code == 404, "a missing page gives a clear 404")
 
+# saving only what changed
+base = {"pages": [{"id": "a", "title": "A", "blocks": [{"id": "b1", "t": "p", "h": "one"}]}, {"id": "b", "title": "B", "blocks": []}], "dock": {"memo": "x"}}
+r = c.post("/api/state", json=base).get_json()
+r2 = c.post("/api/state/patch", json={"_rev": r["rev"], "pages": [{"id": "a", "title": "A2", "blocks": [{"id": "b1", "t": "p", "h": "two"}]}], "order": ["b", "a"], "rest": {"dock": {"memo": "y"}}}).get_json()
+st = c.get("/api/state").get_json()
+ok(r2["ok"] and [p["id"] for p in st["pages"]] == ["b", "a"] and st["pages"][1]["title"] == "A2" and st["pages"][0]["title"] == "B" and st["dock"]["memo"] == "y", "a patch saves only the changed page, keeps the rest, applies order and settings")
+ok(c.post("/api/state/patch", json={"_rev": "stale", "pages": [], "order": ["a"]}).status_code == 409, "a stale patch is refused so the client does a merging full save")
+ok(c.post("/api/state/patch", json={"_rev": r2["rev"], "pages": [], "order": []}).status_code == 400, "a patch can never empty the notebook")
+# focus timer alarms
+ok(c.post("/api/timer", json={"alarms": [{"at": 1e15, "msg": "Session 1 done"}]}).get_json()["count"] == 1 and app.TIMER["alarms"][0]["msg"] == "Session 1 done", "the app stores upcoming timer alarms")
+# Python code blocks still run
+rr = c.post("/api/run", json={"code": "print(sum(range(10)))"}).get_json()
+ok("45" in (rr.get("out") or rr.get("output") or str(rr)), "Python code blocks run: %s" % str(rr)[:80])
+
 if FAILS:
     print("\n%d check(s) failed" % len(FAILS))
     sys.exit(1)

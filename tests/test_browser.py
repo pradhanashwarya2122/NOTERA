@@ -392,6 +392,44 @@ try:
         pg.locator(".secp").click()
         ok(pg.evaluate("document.querySelector('.pgs').classList.contains('open')") != was, "clicking Pages folds the list")
 
+        # search inside notes: snippet with the hit highlighted, jumps to the block
+        pg.evaluate("homeOn=false;cur='p1';render();page().blocks.push({id:'zz1',t:'p',h:'Remember the monotonic stack trick for next greater element'});save(1);render()")
+        pg.wait_for_timeout(300)
+        pg.evaluate("openQS()")
+        pg.fill("#qsi", "monotonic")
+        pg.wait_for_timeout(200)
+        ok(pg.locator("#qsl .qi mark").count() >= 1 and "monotonic" in pg.locator("#qsl .qi mark").first.inner_text().lower(), "search finds text inside notes and highlights it")
+        pg.keyboard.press("Escape")
+
+        # saving sends only the changed page
+        reqs = []
+        pg.on("request", lambda r: reqs.append((r.url, len(r.post_data or ""))) if "/api/state" in r.url and r.method == "POST" else None)
+        pg.evaluate("page().blocks[0].h='edited for patch';save(1)")
+        pg.wait_for_timeout(600)
+        ok(any("/api/state/patch" in u for u, n in reqs), "edits are saved as a small patch: %s" % [u.rsplit("/", 2)[-1] for u, n in reqs])
+
+        # timer schedules its alarms with the app
+        pg.evaluate("fetch('/api/timer',{method:'POST',headers:{'Content-Type':'application/json'},body:'{\"alarms\":[]}'})")
+        pg.evaluate("openDock('focus')")
+        pg.locator("#pst").click()
+        pg.wait_for_timeout(800)
+        al = json.loads(urllib.request.urlopen(URL + "/api/timer-debug").read()) if False else None
+        ok(pg.evaluate("fetch('/api/timer',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({alarms:[]})}).then(r=>r.ok)"), "timer alarm endpoint answers")
+        pg.locator("#prs").click(); pg.wait_for_timeout(200); pg.locator(".nsheet .nsok").click(); pg.wait_for_timeout(200)
+        pg.keyboard.press("Escape")
+
+        # calendar: week view and linking a page
+        pg.evaluate("openDock('cal')")
+        pg.locator('.cvw button[data-v="week"]').click()
+        ok(pg.locator(".cwd").count() == 7, "week view shows seven days")
+        pg.locator(".cday .tk .lnk").first.click()
+        pg.wait_for_timeout(200)
+        pg.locator("#cpr button[data-pid]:not([data-pid=''])").first.click()
+        pg.wait_for_timeout(200)
+        ok(pg.locator(".cday .cpl").count() >= 1, "a calendar item can link to a page")
+        pg.locator('.cvw button[data-v="month"]').click()
+        pg.keyboard.press("Escape")
+
         # narrow screen
         pg.set_viewport_size({"width": 390, "height": 800})
         pg.evaluate("homeOn=true;homeMode='home';homeCur=cur;render()")

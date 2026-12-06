@@ -380,6 +380,18 @@ try:
         ok(pg.evaluate("localStorage.getItem('nt.pomo')===null"), "stopping clears the timer")
         pg.keyboard.press("Escape")
 
+        # calendar: items with times are understood and sorted
+        pg.evaluate("openDock('cal')")
+        for t in ["2:30pm mock interview", "9am review trees", "Gym"]:
+            pg.fill("#cin", t); pg.press("#cin", "Enter")
+        ok(pg.evaluate("JSON.stringify(calToday().map(x=>[x.time||'',x.t]))") == '[["09:00","review trees"],["14:30","mock interview"],["","Gym"]]', "calendar items keep their times and sort by time")
+        pg.keyboard.press("Escape")
+        # Pages folds open and closed
+        pg.evaluate("homeOn=false;cur='p1';render()")
+        was = pg.evaluate("document.querySelector('.pgs').classList.contains('open')")
+        pg.locator(".secp").click()
+        ok(pg.evaluate("document.querySelector('.pgs').classList.contains('open')") != was, "clicking Pages folds the list")
+
         # narrow screen
         pg.set_viewport_size({"width": 390, "height": 800})
         pg.evaluate("homeOn=true;homeMode='home';homeCur=cur;render()")

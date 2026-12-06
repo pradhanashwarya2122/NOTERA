@@ -250,6 +250,7 @@ try:
         # stickers
         pg.evaluate("homeOn=false;cur='p1';render();setFun(true)")
         pg.wait_for_timeout(400)
+        pg.locator("#addplus").click()
         pg.locator("#addstk").click()
         pg.wait_for_selector("#stk.show")
         ok(pg.locator("#stk .stkg button").count() >= 10, "the sticker picker lists cute stickers")
@@ -300,9 +301,28 @@ try:
 
         # LeetCode chip and section choice
         pg.evaluate("homeOn=false;cur='p1';render()")
+        pg.locator('#addplus').click()
         pg.locator('.add .b[data-a="leetcode"]').click()
         pg.wait_for_timeout(300)
         ok(pg.locator(".lc").count() == 1 and "Dry run" not in pg.evaluate("page().blocks.filter(b=>b.t==='h2').map(b=>b.h).join('|')"), "the LeetCode chip adds the lean template")
+
+        # native Paste prompt: a multi-paragraph paste anywhere becomes one prompt box; a one-liner stays inline
+        pg.evaluate("homeOn=false;cur='p1';render()")
+        n0 = pg.evaluate("page().blocks.filter(b=>b.t==='prompt').length")
+        pg.evaluate("""(()=>{const d=document.querySelector('#bl .ce');d.focus();const dt=new DataTransfer();dt.setData('text/plain',['First paragraph of an answer.','','Second paragraph.','','- a','- b'].join(String.fromCharCode(10)));d.dispatchEvent(new ClipboardEvent('paste',{clipboardData:dt,bubbles:true,cancelable:true}))})()""")
+        pg.wait_for_timeout(300)
+        ok(pg.evaluate("page().blocks.filter(b=>b.t==='prompt').length") == n0 + 1, "a multi-paragraph paste lands in one Paste prompt box")
+        pg.evaluate("""(()=>{const d=document.querySelector('#bl .ce');d.focus();const dt=new DataTransfer();dt.setData('text/plain','just a few words');d.dispatchEvent(new ClipboardEvent('paste',{clipboardData:dt,bubbles:true,cancelable:true}))})()""")
+        pg.wait_for_timeout(200)
+        ok(pg.evaluate("page().blocks.filter(b=>b.t==='prompt').length") == n0 + 1, "a short paste stays inline")
+
+        # in-app sheet replaces the browser confirm
+        pg.evaluate("void ask('Move \"x\" and its subpages to Trash?')")
+        pg.wait_for_timeout(300)
+        ok(pg.locator(".nsheet .nsok").inner_text() == "Move to Trash", "deleting asks with an in-app sheet")
+        pg.keyboard.press("Escape")
+        pg.wait_for_timeout(300)
+        ok(pg.locator(".nsheet").count() == 0 and pg.evaluate("!!P('p1')"), "Esc cancels and keeps the page")
 
         # narrow screen
         pg.set_viewport_size({"width": 390, "height": 800})

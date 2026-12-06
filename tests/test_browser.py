@@ -362,6 +362,24 @@ try:
         ok(pg.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--y').trim()") == "#123456", "each theme remembers its tuning")
         pg.evaluate("setCust('sepia',{accent:null,tint:null});applyTheme('light')")
 
+        # corner dock: paste a list into the checklist, start a focus session
+        pg.evaluate("document.querySelectorAll('.nsheet').forEach(x=>x.remove())")
+        pg.locator("#dkc").click()
+        pg.locator('.dkt button[data-t="tasks"]').click()
+        pg.evaluate("""t=>{const el=document.querySelector('#tkp');el.focus();const dt=new DataTransfer();dt.setData('text/plain',t);el.dispatchEvent(new ClipboardEvent('paste',{clipboardData:dt,bubbles:true,cancelable:true}))}""", chr(10).join(["Today:", "1. **Read** notes", "- [x] Email", "* Solve `two sum`"]))
+        pg.wait_for_timeout(300)
+        ok(pg.evaluate("JSON.stringify(S.dock.tasks.map(x=>[x.t,!!x.done,!!x.sec]))") == '[["Today",false,true],["Read notes",false,false],["Email",true,false],["Solve two sum",false,false]]', "a pasted list becomes a clean checklist")
+        pg.locator('.dkt button[data-t="focus"]').click()
+        pg.locator("#pst").click()
+        pg.wait_for_timeout(1200)
+        ok(pg.evaluate("JSON.parse(localStorage.getItem('nt.pomo')).phase") == "focus" and "44:" in pg.locator("#dkf").inner_text(), "a 45-minute focus session starts and shows in the corner")
+        pg.locator("#prs").click()
+        pg.wait_for_timeout(300)
+        pg.locator(".nsheet .nsok").click()
+        pg.wait_for_timeout(300)
+        ok(pg.evaluate("localStorage.getItem('nt.pomo')===null"), "stopping clears the timer")
+        pg.keyboard.press("Escape")
+
         # narrow screen
         pg.set_viewport_size({"width": 390, "height": 800})
         pg.evaluate("homeOn=true;homeMode='home';homeCur=cur;render()")

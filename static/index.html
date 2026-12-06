@@ -1228,6 +1228,52 @@ body.wall .zcorner button{--zc:rgba(255,255,255,.14);--zb:rgba(255,255,255,.25);
 #wallp .tsub{font:500 11px var(--ui);color:var(--mut)}
 @media (prefers-reduced-motion:no-preference){#hwall.drift{background-size:200% 200%;animation:wdrift 40s ease-in-out infinite alternate}@keyframes wdrift{from{background-position:0% 30%}to{background-position:100% 70%}}
  .zen>*{animation:ntRise .7s var(--smooth,ease) both}.zen>*:nth-child(2){animation-delay:.08s}.zen>*:nth-child(3){animation-delay:.16s}.zen>*:nth-child(4){animation-delay:.24s}}
+
+/* ---------- corner dock: focus timer, checklist, memo ---------- */
+#dock{position:fixed;right:22px;bottom:18px;z-index:45;display:flex;gap:6px;align-items:center}
+#dock>button{height:36px;min-width:36px;padding:0 10px;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:6px;background:color-mix(in srgb,var(--panel) 80%,transparent);border:1px solid var(--ln);color:var(--tx);font:600 12.5px var(--ui);font-variant-numeric:tabular-nums;-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);box-shadow:var(--sh1);transition:transform .25s var(--smooth,ease),background-color .2s}
+#dock>button:hover{transform:translateY(-2px)}
+#dock>button.run{background:var(--y);color:#fff;border-color:transparent}
+#dock>button.brk{background:#2f9e44;color:#fff;border-color:transparent}
+#dock .bdg{min-width:18px;height:18px;border-radius:9px;background:var(--y);color:#fff;font:700 11px var(--ui);display:inline-flex;align-items:center;justify-content:center;padding:0 5px}
+.zcorner{right:auto;left:calc(var(--sw,0px) + 22px)}
+#dkp{position:fixed;right:22px;bottom:64px;z-index:46;width:340px;max-height:min(620px,calc(100vh - 100px));display:flex;flex-direction:column;border-radius:18px;background:color-mix(in srgb,var(--panel) 86%,transparent);-webkit-backdrop-filter:saturate(180%) blur(28px);backdrop-filter:saturate(180%) blur(28px);border:1px solid var(--ln);box-shadow:var(--sh3);opacity:0;visibility:hidden;transform:translateY(10px) scale(.97);transform-origin:bottom right;transition:opacity .18s,transform .3s var(--smooth,ease),visibility 0s .3s}
+#dkp.show{opacity:1;visibility:visible;transform:none;transition:opacity .18s,transform .3s var(--smooth,ease)}
+#dkp .dkt{display:flex;gap:2px;margin:10px 10px 0;padding:3px;border-radius:12px;background:var(--veil1)}
+#dkp .dkt button{flex:1;padding:6px 0;border-radius:9px;font:600 12.5px var(--ui);color:var(--mut)}
+#dkp .dkt button.on{background:var(--panel);color:var(--tx);box-shadow:var(--sh1)}
+#dkp .dkb{padding:14px;overflow:auto;display:flex;flex-direction:column;gap:12px}
+#dkp .tsub{font:500 11px var(--ui);color:var(--mut)}
+.pring{position:relative;width:180px;height:180px;margin:4px auto 0}
+.pring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.pring circle{fill:none;stroke-width:7}.pring .tr{stroke:var(--veil2)}.pring .pr{stroke:var(--y);stroke-linecap:round;transition:stroke-dashoffset 1s linear}
+.pring.brk .pr{stroke:#2f9e44}
+.pring .pt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.pring .pt b{font:300 40px var(--ui);letter-spacing:-1px;font-variant-numeric:tabular-nums}.pring .pt i{font:500 12px var(--ui);color:var(--mut);font-style:normal}
+.pdots{display:flex;gap:6px;justify-content:center}.pdots i{width:9px;height:9px;border-radius:50%;background:var(--veil2)}.pdots i.d{background:var(--y)}.pdots i.c{background:color-mix(in srgb,var(--y) 45%,transparent)}
+.pbtns{display:flex;gap:8px;justify-content:center}.pbtns .b{border-radius:999px;padding:0 16px;min-height:34px;font-weight:600}.pbtns .pri{background:var(--tx);color:var(--bg)}
+.pset{display:grid;grid-template-columns:auto 1fr;gap:8px 10px;align-items:center}
+.pset .seg button{padding:4px 10px}
+.pset input[type=number]{width:56px;padding:4px 6px;border-radius:8px;border:1px solid var(--ln);background:var(--veil1);color:var(--tx);font:500 13px var(--ui)}
+.plog{display:flex;flex-direction:column;gap:2px;font:400 12.5px var(--ui)}
+.plog div{display:flex;align-items:center;gap:8px;padding:4px 6px;border-radius:8px}.plog div:hover{background:var(--veil1)}
+.plog span{color:var(--mut);width:46px}.plog em{flex:1;font-style:normal}.plog input{width:44px;padding:2px 4px;border:1px solid transparent;border-radius:6px;background:none;color:var(--tx);font:600 12.5px var(--ui);text-align:right}.plog input:hover,.plog input:focus{border-color:var(--ln);background:var(--veil1);outline:0}
+.tklist{display:flex;flex-direction:column;gap:1px}
+.tk{display:flex;align-items:flex-start;gap:9px;padding:6px 6px;border-radius:9px;transition:background-color .15s,opacity .3s}
+.tk:hover{background:var(--veil1)}
+.tk .cb{flex-shrink:0;width:18px;height:18px;margin-top:1px;border-radius:50%;border:1.6px solid var(--mut);display:flex;align-items:center;justify-content:center;transition:all .25s var(--smooth,ease)}
+.tk.done .cb{background:var(--y);border-color:var(--y);transform:scale(1.05)}.tk.done .cb::after{content:'';width:5px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.tk .tx{flex:1;font:400 13.5px/1.45 var(--ui);outline:0;word-break:break-word}.tk.done .tx{color:var(--mut);text-decoration:line-through}
+.tk .x{opacity:0;color:var(--mut);padding:0 4px}.tk:hover .x{opacity:1}
+.tksec{font:600 11px var(--ui);letter-spacing:.5px;text-transform:uppercase;color:var(--mut);padding:8px 6px 2px}
+.tkadd{display:flex;gap:6px}.tkadd input{flex:1;padding:8px 10px;border-radius:10px;border:1px solid var(--ln);background:var(--veil1);color:var(--tx);font:400 13px var(--ui);outline:0}
+.tkpaste{min-height:70px;padding:10px;border-radius:12px;border:1.5px dashed var(--ln);background:transparent;color:var(--tx);font:400 13px var(--ui);resize:vertical;outline:0}
+.tkpaste:focus{border-color:var(--y)}
+.tkbar{display:flex;justify-content:space-between;align-items:center;font:500 12px var(--ui);color:var(--mut)}.tkbar button{color:var(--mut);font:inherit}.tkbar button:hover{color:var(--tx)}
+.tkprog{height:4px;border-radius:2px;background:var(--veil2);overflow:hidden}.tkprog i{display:block;height:100%;background:var(--y);transition:width .4s var(--smooth,ease)}
+.memo{min-height:260px;padding:12px;border-radius:12px;border:1px solid var(--ln);background:var(--veil1);color:var(--tx);font:400 14px/1.6 var(--ui);resize:vertical;outline:0}
+@media print{#dock,#dkp{display:none!important}}
+@media (max-width:760px){#dock{bottom:72px}#dkp{right:10px;left:10px;width:auto;bottom:118px}}
 </style>
 <link rel="stylesheet" href="premium.css">
 </head><body>
@@ -1412,7 +1458,7 @@ function hl(s,lang){const L=LANGS[lang]||LANGS.python;
 /* editor */
 const TYPES=[['p','Text'],['h1','Heading 1'],['h2','Heading 2'],['h3','Heading 3'],['ul','Bullet list'],['todo','To-do'],['toggle','Toggle'],['callout','Callout'],['quote','Quote'],['code','Python code'],['prompt','Paste prompt'],['qa','Flashcard'],['ai','Ask AI about this note'],['lc','LeetCode problem tracker'],['solution','Solution block'],['interview','Interview question'],['link','Link to a note'],['snippet','Saved snippet'],['component','Interactive component (HTML or SVG)'],['mermaid','Mermaid diagram'],['stepper','Algorithm stepper'],['quiz','Quiz'],['tabs','Tabs comparison'],['import','Import a file'],['hint','Hint'],['pitfall','Pitfall / mistake'],['idea','Key idea'],['complexity','Complexity'],['leetcode','LeetCode template (insert here)'],['array','Array visual'],['image','Image'],['ol','Numbered list'],['table','Table'],['cols','2 columns'],['math','Math (LaTeX)'],['hr','Divider']];
 let lastRenderedPage=null,prevBlockIds=new Set();
-function render(){if(homeOn&&cur!==homeCur)homeOn=false;{const k=document.getElementById('stk');if(k)k.classList.remove('show')}try{const o=JSON.parse(sessionStorage.getItem('nt.view')||'{}');sessionStorage.setItem('nt.view',JSON.stringify({c:cur,h:homeOn,m:homeMode,y:(o.c===cur&&o.h===homeOn)?o.y:0}))}catch(e){}document.body.classList.toggle('solo',homeOn);{const z=homeOn&&homeMode==='home';document.body.classList.toggle('homeon',z);if(!z){document.body.classList.remove('wall');const wp=document.getElementById('wallp');if(wp)wp.classList.remove('show')}}document.body.classList.toggle('libv',homeOn&&(homeMode==='lib'||homeMode==='road'));{const lb=document.getElementById('libsel');if(lb&&!(homeOn&&homeMode==='lib'))lb.classList.remove('show')}renderSide();if(homeOn){drawHome();return}const p=page(),ed=$('#ed');document.body.classList.toggle('solo',!!p.folder);document.body.classList.toggle('libv',false);if(p.folder){drawFolder(p);return}
+function render(){if(homeOn&&cur!==homeCur)homeOn=false;window.dockRedraw&&dockRedraw();{const k=document.getElementById('stk');if(k)k.classList.remove('show')}try{const o=JSON.parse(sessionStorage.getItem('nt.view')||'{}');sessionStorage.setItem('nt.view',JSON.stringify({c:cur,h:homeOn,m:homeMode,y:(o.c===cur&&o.h===homeOn)?o.y:0}))}catch(e){}document.body.classList.toggle('solo',homeOn);{const z=homeOn&&homeMode==='home';document.body.classList.toggle('homeon',z);if(!z){document.body.classList.remove('wall');const wp=document.getElementById('wallp');if(wp)wp.classList.remove('show')}}document.body.classList.toggle('libv',homeOn&&(homeMode==='lib'||homeMode==='road'));{const lb=document.getElementById('libsel');if(lb&&!(homeOn&&homeMode==='lib'))lb.classList.remove('show')}renderSide();if(homeOn){drawHome();return}const p=page(),ed=$('#ed');document.body.classList.toggle('solo',!!p.folder);document.body.classList.toggle('libv',false);if(p.folder){drawFolder(p);return}
  const pageChanged=p.id!==lastRenderedPage;
  if(pageChanged){ed.style.animation='none';ed.offsetHeight;ed.style.animation='ntFadeIn .18s ease';prevBlockIds=new Set()}
  const mainScroll=$('#main').scrollTop;
@@ -3289,6 +3335,82 @@ function drawAcc(){const a=$('#acc');if(!a.classList.contains('show'))return;con
  if(g('aleave'))g('aleave').onclick=async()=>{if(!await ask('Stop sharing? Your pages stay on this computer and just stop syncing. Your friend keeps their own copies.'))return;await netPost('/api/net/leave');accSig='';toast('Stopped sharing');refreshNet();poll()};
  if(g('asend')){const send=async t=>{if(!t.trim())return;await netPost('/api/net/message',{text:t});if(g('amsg'))g('amsg').value='';accSig='';refreshNet()};g('asend').onclick=()=>send(g('amsg').value);g('amsg').onkeydown=e=>{if(e.key==='Enter')send(g('amsg').value)};g('ahello').onclick=()=>send('Hello from '+me.name+' 👋');const m=g('amsgs');m.scrollTop=m.scrollHeight}
  clearInterval(keyTimer);if(g('kleft')){const tick=()=>{const k=g('kleft');if(!k)return clearInterval(keyTimer);const s=Math.max(0,Math.round(NET.keyexp-Date.now()/1000));k.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};tick();keyTimer=setInterval(tick,1000)}}
+
+/* ---------- corner dock: focus timer, checklist, memo. Lists and memo live in S.dock (synced with your notes); the running timer lives on this device ---------- */
+(function(){
+const D=()=>{S.dock=S.dock||{};const d=S.dock;d.tasks=d.tasks||[];d.memo=d.memo||'';d.pomo=d.pomo||{focus:45,brk:10,sessions:5};d.log=d.log||[];return d};
+const LS={get(){try{return JSON.parse(localStorage.getItem('nt.pomo')||'null')}catch(e){return null}},set(v){try{v?localStorage.setItem('nt.pomo',JSON.stringify(v)):localStorage.removeItem('nt.pomo')}catch(e){}}};
+let tab='focus',T=LS.get()||{phase:'idle',n:0};/* phase: idle | focus | break ; endAt, leftMs when paused */
+const dock=document.createElement('div');dock.id='dock';dock.innerHTML='<button id="dkf" title="Focus timer"></button><button id="dkc" title="Checklist and memo"></button>';document.body.append(dock);
+const panel=document.createElement('div');panel.id='dkp';document.body.append(panel);
+const fmt=ms=>{const s=Math.max(0,Math.round(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const left=()=>T.phase==='idle'?D().pomo.focus*60000:T.paused?T.leftMs:T.endAt-Date.now();
+const total=()=>(T.phase==='break'?D().pomo.brk:D().pomo.focus)*60000;
+function chime(){try{const a=new (window.AudioContext||window.webkitAudioContext)();[0,.18,.36].forEach((t,i)=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=[660,880,990][i];o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(.0001,a.currentTime+t);g.gain.exponentialRampToValueAtTime(.18,a.currentTime+t+.02);g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+t+.6);o.start(a.currentTime+t);o.stop(a.currentTime+t+.65)})}catch(e){}}
+function notify(msg){chime();toast(msg);try{if(document.hidden&&window.Notification&&Notification.permission==='granted')new Notification('Notera',{body:msg})}catch(e){}}
+function logIt(kind,min){const d=D();d.log.push({id:uid(),t:Date.now(),k:kind,m:Math.round(min)});if(d.log.length>600)d.log.splice(0,d.log.length-600);save()}
+function start(phase){const d=D();T={phase,n:T.n||0,endAt:Date.now()+(phase==='break'?d.pomo.brk:d.pomo.focus)*60000,startAt:Date.now()};if(phase==='focus'&&!T.n)T.n=1;LS.set(T);try{if(window.Notification&&Notification.permission==='default')Notification.requestPermission()}catch(e){}draw()}
+function finish(){const d=D();if(T.phase==='focus'){logIt('focus',d.pomo.focus);if(T.n>=d.pomo.sessions){notify('All '+d.pomo.sessions+' sessions done. Great work, take a long rest.');T={phase:'idle',n:0};LS.set(null);draw();return}notify('Session '+T.n+' done. Break for '+d.pomo.brk+' minutes.');start('break')}
+ else{logIt('break',(Date.now()-(T.startAt||Date.now()))/60000||d.pomo.brk);T.n++;notify('Break over. Session '+T.n+' of '+d.pomo.sessions+'.');start('focus')}}
+function tick(){if(T.phase!=='idle'&&!T.paused&&left()<=0)finish();const f=$('#dkf');if(!f)return;const run=T.phase!=='idle';
+ f.className=run&&!T.paused?(T.phase==='break'?'brk':'run'):'';f.innerHTML=ic(T.phase==='break'?'sun':'clock',15)+(run?'<span>'+fmt(left())+'</span>':'');
+ document.title=run&&!T.paused?(T.phase==='break'?'Break ':'')+fmt(left())+' \u00b7 Notera':'Notera';
+ if(panel.classList.contains('show')&&tab==='focus'){const b=panel.querySelector('.pt b'),r=panel.querySelector('.pr');if(b)b.textContent=fmt(left());if(r)r.style.strokeDashoffset=String(540*(1-Math.max(0,left())/total()))}}
+setInterval(tick,1000);
+function badge(){const d=D(),n=d.tasks.filter(x=>!x.done&&!x.sec).length;$('#dkc').innerHTML=ic('todo',15)+(n?'<span class="bdg">'+n+'</span>':'')}
+/* paste anything: bullets, numbers, checkboxes, ChatGPT lists. Lines ending in ":" or markdown headings become small section labels */
+function parseTasks(txt){const out=[];txt.replace(/\r/g,'').split('\n').forEach(raw=>{let l=raw.trim();if(!l)return;
+  const head=/^#{1,6}\s+/.test(l)||(/:$/.test(l)&&l.length<60&&!/^[-*\u2022\d]/.test(l))||/^\*\*[^*]+\*\*:?$/.test(l);
+  const done=/^[-*\u2022]?\s*\[[xX]\]/.test(l);
+  l=l.replace(/^#{1,6}\s+/,'').replace(/^(?:[-*+\u2022\u25cf\u25aa\u2013\u2192>]|\d+[.)]|[a-zA-Z][.)](?=\s))\s*/,'').replace(/^\[[ xX]?\]\s*/,'').replace(/^(?:\u2610|\u2611|\u2705|\u2b1c)\s*/,'').replace(/\*\*(.+?)\*\*/g,'$1').replace(/`([^`]+)`/g,'$1').replace(/:$/,head?'':':').trim();
+  if(l)out.push({id:uid(),t:l,done,sec:head||undefined})});return out}
+function addTasks(list){if(!list.length)return;D().tasks.push(...list);save();badge();draw();const n=list.filter(x=>!x.sec).length;toast(n+' task'+(n===1?'':'s')+' added','Undo',()=>{const ids=new Set(list.map(x=>x.id));D().tasks=D().tasks.filter(x=>!ids.has(x.id));save();badge();draw()})}
+function draw(){const d=D();badge();tick();
+ panel.innerHTML='<div class="dkt"><button data-t="focus" class="'+(tab==='focus'?'on':'')+'">Focus</button><button data-t="tasks" class="'+(tab==='tasks'?'on':'')+'">Checklist</button><button data-t="memo" class="'+(tab==='memo'?'on':'')+'">Memo</button></div><div class="dkb"></div>';
+ panel.querySelectorAll('.dkt button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;draw()});const B=panel.querySelector('.dkb');
+ if(tab==='focus'){const run=T.phase!=='idle',P=d.pomo,today=new Date().toDateString(),lg=d.log.filter(x=>new Date(x.t).toDateString()===today),fm=lg.filter(x=>x.k==='focus').reduce((a,x)=>a+x.m,0),bm=lg.filter(x=>x.k==='break').reduce((a,x)=>a+x.m,0);
+  B.innerHTML='<div class="pring '+(T.phase==='break'?'brk':'')+'"><svg viewBox="0 0 190 190"><circle class="tr" cx="95" cy="95" r="86"/><circle class="pr" cx="95" cy="95" r="86" stroke-dasharray="540" stroke-dashoffset="'+(540*(1-Math.max(0,left())/total()))+'"/></svg><div class="pt"><b>'+fmt(left())+'</b><i>'+(T.phase==='break'?'Break':run?'Session '+T.n+' of '+P.sessions:P.sessions+' sessions of '+P.focus+' min')+(T.paused?' \u00b7 paused':'')+'</i></div></div>'
+  +'<div class="pdots">'+Array.from({length:P.sessions},(_,i)=>'<i class="'+(i<T.n-1||(i===T.n-1&&T.phase==='break')?'d':i===T.n-1&&run?'c':'')+'"></i>').join('')+'</div>'
+  +'<div class="pbtns">'+(!run?'<button class="b pri" id="pst">Start focus</button>':'<button class="b pri" id="ppa">'+(T.paused?'Resume':'Pause')+'</button><button class="b" id="psk">'+(T.phase==='break'?'Skip break':'Finish early')+'</button><button class="b" id="prs">Stop</button>')+'</div>'
+  +'<div class="pset"><span class="tsub">Focus</span><div class="seg" id="pfo">'+[45,30].map(v=>'<button data-v="'+v+'" class="'+(P.focus===v?'on':'')+'">'+v+' min</button>').join('')+'</div>'
+  +'<span class="tsub">Break</span><div style="display:flex;gap:6px;align-items:center"><div class="seg" id="pbr">'+[10,15].map(v=>'<button data-v="'+v+'" class="'+(P.brk===v?'on':'')+'">'+v+'</button>').join('')+'</div><input type="number" id="pbc" min="1" max="60" value="'+P.brk+'" title="Any break length"><span class="tsub">min</span></div>'
+  +'<span class="tsub">Sessions</span><div class="seg" id="pse">'+[4,5,6].map(v=>'<button data-v="'+v+'" class="'+(P.sessions===v?'on':'')+'">'+v+'</button>').join('')+'</div></div>'
+  +'<div><div class="tsub" style="margin-bottom:4px">Today \u00b7 '+fm+' min focus \u00b7 '+bm+' min break</div><div class="plog">'+(lg.length?lg.slice().reverse().map(x=>'<div><span>'+new Date(x.t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+'</span><em>'+(x.k==='focus'?'Focus':'Break')+'</em><input data-id="'+x.id+'" value="'+x.m+'" inputmode="numeric" title="Edit minutes">m</div>').join(''):'<div class="tsub">Nothing yet today. Your sessions and breaks show here, and you can edit the minutes.</div>')+'</div></div>';
+  const P2=v=>{Object.assign(d.pomo,v);save();if(T.phase==='idle')draw();else draw()};
+  if($('#pst'))$('#pst').onclick=()=>{T={phase:'idle',n:0};start('focus')};
+  if($('#ppa'))$('#ppa').onclick=()=>{if(T.paused){T.endAt=Date.now()+T.leftMs;T.paused=false}else{T.leftMs=left();T.paused=true}LS.set(T);draw()};
+  if($('#psk'))$('#psk').onclick=()=>{T.endAt=Date.now();T.paused=false;finish()};
+  if($('#prs'))$('#prs').onclick=async()=>{if(T.phase==='focus'&&!await ask('Stop this focus session? It will not be logged.',{ok:'Stop',danger:true}))return;T={phase:'idle',n:0};LS.set(null);draw()};
+  panel.querySelectorAll('#pfo button').forEach(b=>b.onclick=()=>P2({focus:+b.dataset.v,sessions:+b.dataset.v===45?5:6}));
+  panel.querySelectorAll('#pbr button').forEach(b=>b.onclick=()=>P2({brk:+b.dataset.v}));
+  $('#pbc').onchange=e=>{const v=Math.max(1,Math.min(60,parseInt(e.target.value,10)||d.pomo.brk));P2({brk:v})};
+  panel.querySelectorAll('#pse button').forEach(b=>b.onclick=()=>P2({sessions:+b.dataset.v}));
+  panel.querySelectorAll('.plog input').forEach(inp=>inp.onchange=()=>{const x=d.log.find(y=>y.id===inp.dataset.id),v=parseInt(inp.value,10);if(x&&v>=0&&v<600){x.m=v;save()}draw()})}
+ else if(tab==='tasks'){const L=d.tasks,real=L.filter(x=>!x.sec),dn=real.filter(x=>x.done).length;
+  B.innerHTML=(real.length?'<div class="tkbar"><span>'+dn+' of '+real.length+' done</span><span><button id="tkcl">Clear done</button> \u00b7 <button id="tkall">Clear all</button></span></div><div class="tkprog"><i style="width:'+(real.length?dn/real.length*100:0)+'%"></i></div>':'')
+  +'<div class="tklist">'+L.map(x=>x.sec?'<div class="tksec" data-id="'+x.id+'">'+esc(x.t)+'</div>':'<div class="tk '+(x.done?'done':'')+'" data-id="'+x.id+'"><button class="cb" aria-label="Done"></button><div class="tx" contenteditable="plaintext-only" spellcheck="false">'+esc(x.t)+'</div><button class="x" title="Remove">\u00d7</button></div>').join('')+'</div>'
+  +'<div class="tkadd"><input id="tkin" placeholder="Add a task and press Enter"></div>'
+  +'<textarea class="tkpaste" id="tkp" placeholder="Paste a list from ChatGPT, notes, anywhere. Each line becomes a task; bullets, numbers and checkboxes are cleaned up."></textarea>';
+  const byId=id=>d.tasks.find(x=>x.id===id);
+  B.querySelectorAll('.tk').forEach(r=>{const x=byId(r.dataset.id);r.querySelector('.cb').onclick=()=>{x.done=!x.done;save();draw();if(x.done&&d.tasks.filter(y=>!y.sec).every(y=>y.done))toast('Everything on the list is done \u2728')};
+   r.querySelector('.x').onclick=()=>{const i=d.tasks.indexOf(x);d.tasks.splice(i,1);save();draw();toast('Task removed','Undo',()=>{d.tasks.splice(i,0,x);save();draw()})};
+   const t=r.querySelector('.tx');t.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();t.blur()}};t.onblur=()=>{const v=t.textContent.trim();if(v&&v!==x.t){x.t=v;save()}else if(!v){d.tasks.splice(d.tasks.indexOf(x),1);save();draw()}}});
+  const inp=$('#tkin');inp.onkeydown=e=>{if(e.key==='Enter'&&inp.value.trim()){d.tasks.push({id:uid(),t:inp.value.trim(),done:false});inp.value='';save();draw();$('#tkin').focus()}};
+  inp.onpaste=e=>{const t=e.clipboardData.getData('text/plain');if(/\n/.test(t.trim())){e.preventDefault();addTasks(parseTasks(t))}};
+  $('#tkp').onpaste=e=>{e.preventDefault();addTasks(parseTasks(e.clipboardData.getData('text/plain')))};
+  $('#tkp').onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){addTasks(parseTasks(e.target.value));}};
+  if($('#tkcl'))$('#tkcl').onclick=()=>{const old=d.tasks.slice();d.tasks=d.tasks.filter(x=>!x.done);save();draw();toast('Cleared done tasks','Undo',()=>{d.tasks=old;save();draw()})};
+  if($('#tkall'))$('#tkall').onclick=()=>{const old=d.tasks.slice();d.tasks=[];save();draw();toast('List cleared','Undo',()=>{d.tasks=old;save();draw()})}}
+ else{B.innerHTML='<textarea class="memo" id="memo" placeholder="Quick memos and notes. No page needed. Saved as you type."></textarea><div class="tkbar"><span id="memst">'+(d.memo?d.memo.trim().split(/\s+/).length+' words':'')+'</span><button id="memp">Save as a page \u2192</button></div>';
+  const m=$('#memo');m.value=d.memo;m.oninput=()=>{d.memo=m.value;save();$('#memst').textContent=m.value.trim()?m.value.trim().split(/\s+/).length+' words':''};
+  $('#memp').onclick=()=>{if(!d.memo.trim())return toast('The memo is empty');const html=d.memo.split(/\n{2,}/).map(x=>'<p>'+esc(x).replace(/\n/g,'<br>')+'</p>').join('');newPage(null);const pg=page();pg.title='Memo \u00b7 '+new Date().toLocaleDateString(undefined,{day:'numeric',month:'short'});pg.blocks=[{id:uid(),t:'doc',h:html}];d.memo='';save();panel.classList.remove('show');homeOn=false;render();toast('Memo saved as a page')}}}
+const open=t=>{if(panel.classList.contains('show')&&tab===t){panel.classList.remove('show');return}tab=t;draw();panel.classList.add('show')};
+$('#dkf').onclick=e=>{e.stopPropagation();open('focus')};$('#dkc').onclick=e=>{e.stopPropagation();open(tab==='memo'?'memo':'tasks')};
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#dkp,#dock,.nsheet,#toast'))panel.classList.remove('show')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel.classList.contains('show'))panel.classList.remove('show')});
+window.dockRedraw=()=>{badge();if(panel.classList.contains('show')&&!panel.contains(document.activeElement))draw()};
+setTimeout(()=>{badge();tick()},300);
+})();
 /* ---------- Home ---------- */
 /* ---------- calm home: time, a quote, where you left off. Everything else lives in Insights ---------- */
 const ZQ=[['Simplicity is prerequisite for reliability.','Edsger W. Dijkstra'],['Talk is cheap. Show me the code.','Linus Torvalds'],['Programs must be written for people to read, and only incidentally for machines to execute.','Harold Abelson'],['The best way to predict the future is to invent it.','Alan Kay'],['Make it work, make it right, make it fast.','Kent Beck'],['First, solve the problem. Then, write the code.','John Johnson'],['Premature optimization is the root of all evil.','Donald Knuth'],['Stay hungry, stay foolish.','Steve Jobs'],['Simple things should be simple, complex things should be possible.','Alan Kay'],['Any fool can write code that a computer can understand. Good programmers write code that humans can understand.','Martin Fowler'],['Done is better than perfect.','Sheryl Sandberg'],['It always seems impossible until it is done.','Nelson Mandela'],['The most damaging phrase in the language is: it\u2019s always been done this way.','Grace Hopper'],['We can only see a short distance ahead, but we can see plenty there that needs to be done.','Alan Turing'],['Deleted code is debugged code.','Jeff Sickel'],['Measuring programming progress by lines of code is like measuring aircraft building progress by weight.','Bill Gates'],['If debugging is the process of removing bugs, then programming must be the process of putting them in.','Edsger W. Dijkstra'],['Code is like humor. When you have to explain it, it\u2019s bad.','Cory House'],['The computer was born to solve problems that did not exist before.','Bill Gates'],['Learning never exhausts the mind.','Leonardo da Vinci'],

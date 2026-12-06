@@ -346,6 +346,13 @@ try:
         ok("Export failed" in pg.locator("#toast").inner_text() and "Retry" in pg.locator("#toast").inner_text(), "a failed export says so and offers Retry")
         pg.unroute("**/api/export/markdown.zip")
 
+        # Save .md uses the app's converter and downloads a real file
+        pg.evaluate("homeOn=false;cur='p1';render()")
+        with pg.expect_download() as dl:
+            pg.evaluate("exportPageMd()")
+        fn = dl.value.suggested_filename
+        ok(fn.endswith(".md") or fn.endswith(".zip"), "Save .md downloads %s" % fn)
+
         # themes: 4 main, fun ones, per-theme tuning that sticks
         pg.evaluate("drawThemePanel('light')")
         ok(pg.locator("#thp .thc").count() == 4 and pg.locator("#thp .thf").count() >= 6, "4 main themes plus fun themes")

@@ -19,6 +19,7 @@ import threading
 import time
 import urllib.error
 import urllib.request
+import urllib.parse
 import uuid
 import webbrowser
 import zipfile
@@ -1261,7 +1262,10 @@ def build_markdown_zip(state):
                     walk(p["id"], prefix + name + "/")
                     continue
                 folder = prefix + (name + "/" if children else "")
-                z.writestr(folder + (name + ".md" if not children else "index.md"), page_md(p, assets))
+                md = page_md(p, assets)
+                for fn in assets:  # asset files carry the page id so pages in one folder never clash; links must match
+                    md = md.replace("](assets/%s)" % fn, "](assets/%s-%s)" % (p["id"][:6], fn))
+                z.writestr(folder + (name + ".md" if not children else "index.md"), md)
                 for fn, data in assets.items():
                     z.writestr((prefix + name + "/" if children else prefix) + "assets/" + p["id"][:6] + "-" + fn, data)
                 if children:
@@ -1307,6 +1311,28 @@ def export_problems_csv():
 @app.route("/api/export/markdown.zip")
 def export_markdown_zip():
     return send_file(build_markdown_zip(load_state()), as_attachment=True, download_name="notera-markdown-%s.zip" % time.strftime("%Y%m%d"), mimetype="application/zip")
+
+
+@app.route("/api/export/page/<pid>")
+def export_page_md(pid):
+    """One page as Markdown, using the same converter as the full export. Pages with images, diagrams or components come as a small zip with an assets folder."""
+    page = next((p for p in load_state().get("pages", []) if p.get("id") == pid), None)
+    if not page:
+        return jsonify({"ok": False, "error": "That page is not here any more."}), 404
+    assets = {}
+    md = page_md(page, assets)
+    name = _safe_name(page.get("title"), set())
+    if not assets:
+        resp = app.response_class(md, mimetype="text/markdown")
+        resp.headers["Content-Disposition"] = "attachment; filename*=UTF-8''%s" % urllib.parse.quote(name + ".md")
+        return resp
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr(name + ".md", md)
+        for fn, data in assets.items():
+            z.writestr("assets/" + fn, data)
+    buf.seek(0)
+    return send_file(buf, as_attachment=True, download_name=name + ".zip", mimetype="application/zip")
 
 
 _backup_meta = {}

@@ -68,6 +68,27 @@ for bad, why in [({"pages": "x"}, "pages not a list"), ({"nope": 1}, "no pages")
 ok(not os.path.exists(os.path.join(tmp, "notes", "pages.json")), "rejected requests wrote nothing")
 good = {"pages": [{"id": "a", "title": "t", "blocks": [{"id": "b", "t": "p", "h": ""}]}], "trash": []}
 ok(c.post("/api/state", json=good).status_code == 200 and json.loads(Path(tmp, "notes", "pages.json").read_text(encoding="utf-8"))["pages"][0]["id"] == "a", "valid notebook is saved")
+# every image link in the zip points at a file that is really in the zip
+import re as _re
+for n in [n for n in names if n.endswith(".md")]:
+    d = n.rsplit("/", 1)[0] + "/" if "/" in n else ""
+    for link in _re.findall(r"\]\((assets/[^)]+)\)", z.read(n).decode()):
+        ok(d + link in names, "zip link %s in %s resolves" % (link, n))
+
+# one page as Markdown, same converter
+with_img = next(p for p in state["pages"] if any(b.get("t") in ("image", "svg", "html") for b in p.get("blocks", [])))
+c.post("/api/state", json=state)
+r = c.get("/api/export/page/" + with_img["id"])
+ok(r.status_code == 200 and r.mimetype == "application/zip", "a page with images exports as a zip")
+pz = zipfile.ZipFile(io.BytesIO(r.data))
+pmd = [n for n in pz.namelist() if n.endswith(".md")]
+ok(len(pmd) == 1 and all(("" + l) in pz.namelist() for l in _re.findall(r"\]\((assets/[^)]+)\)", pz.read(pmd[0]).decode())), "the page zip holds its Markdown and every linked asset")
+plain = next((p for p in state["pages"] if not p.get("folder") and not any(b.get("t") in ("image", "svg", "html") for b in p.get("blocks", []))), None)
+if plain:
+    r = c.get("/api/export/page/" + plain["id"])
+    ok(r.status_code == 200 and r.mimetype == "text/markdown" and "filename*=UTF-8''" in r.headers["Content-Disposition"], "a text-only page exports as a .md file")
+ok(c.get("/api/export/page/nope").status_code == 404, "a missing page gives a clear 404")
+
 if FAILS:
     print("\n%d check(s) failed" % len(FAILS))
     sys.exit(1)

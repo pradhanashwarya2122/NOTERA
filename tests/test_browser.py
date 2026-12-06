@@ -324,6 +324,37 @@ try:
         pg.wait_for_timeout(300)
         ok(pg.locator(".nsheet").count() == 0 and pg.evaluate("!!P('p1')"), "Esc cancels and keeps the page")
 
+        # pure code paste becomes a code block; a pasted answer can be split into blocks
+        pg.evaluate("homeOn=false;cur='p1';render()")
+        pg.evaluate("""(()=>{const d=document.querySelector('#bl .ce');d.focus();const dt=new DataTransfer();dt.setData('text/plain',['def f(x):','    y = x * 2','    return y'].join(String.fromCharCode(10)));d.dispatchEvent(new ClipboardEvent('paste',{clipboardData:dt,bubbles:true,cancelable:true}))})()""")
+        pg.wait_for_timeout(300)
+        ok(pg.evaluate("page().blocks.some(b=>b.t==='code'&&b.lang==='python'&&b.h.includes('return y'))"), "pasting pure code makes a Python code block")
+        n_before = pg.evaluate("page().blocks.length")
+        pg.evaluate("splitPrompt(page().blocks.find(b=>b.t==='prompt').id)")
+        pg.wait_for_timeout(300)
+        ok(pg.evaluate("page().blocks.length") > n_before and pg.evaluate("page().blocks.filter(b=>b.t==='prompt').length") == 0, "a pasted answer splits into separate blocks")
+
+        # the browser keeps an offline copy of every save
+        pg.evaluate("save(1)")
+        pg.wait_for_timeout(500)
+        ok(pg.evaluate("localCopy.get().then(r=>!!r&&r.dirty===false&&JSON.parse(r.body).pages.length>0)"), "every save is mirrored to an offline copy")
+
+        # a failing export downloads nothing and says so
+        pg.route("**/api/export/markdown.zip", lambda r: r.fulfill(status=500, body="boom"))
+        pg.evaluate("safeDownload('/api/export/markdown.zip','x.zip','test',/zip/)")
+        pg.wait_for_timeout(600)
+        ok("Export failed" in pg.locator("#toast").inner_text() and "Retry" in pg.locator("#toast").inner_text(), "a failed export says so and offers Retry")
+        pg.unroute("**/api/export/markdown.zip")
+
+        # themes: 4 main, fun ones, per-theme tuning that sticks
+        pg.evaluate("drawThemePanel('light')")
+        ok(pg.locator("#thp .thc").count() == 4 and pg.locator("#thp .thf").count() >= 6, "4 main themes plus fun themes")
+        pg.evaluate("applyTheme('sepia');setCust('sepia',{accent:'#123456',tint:'warm'});applyTheme('sepia')")
+        ok(pg.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--y').trim()") == "#123456", "a theme's own accent applies")
+        pg.evaluate("applyTheme('light');applyTheme('sepia')")
+        ok(pg.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--y').trim()") == "#123456", "each theme remembers its tuning")
+        pg.evaluate("setCust('sepia',{accent:null,tint:null});applyTheme('light')")
+
         # narrow screen
         pg.set_viewport_size({"width": 390, "height": 800})
         pg.evaluate("homeOn=true;homeMode='home';homeCur=cur;render()")

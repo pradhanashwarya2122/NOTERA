@@ -6,7 +6,7 @@ const $=s=>document.querySelector(s);
 window.toast=function(t,label,fn){const e=$('#toast');if(!e)return;
  e.textContent='';e.append(document.createTextNode(t));
  if(label&&fn){const b=document.createElement('button');b.className='tact';b.textContent=label;b.onclick=()=>{e.className='';fn()};e.append(b)}
- e.className='s'+(label?' act':'');clearTimeout(window.toast.t);window.toast.t=setTimeout(()=>e.className='',label?6500:1800)};
+ e.className='s'+(label?' act':'');clearTimeout(window.toast.t);if(label!=='Retry')window.toast.t=setTimeout(()=>e.className='',label?6500:Math.max(1800,Math.min(5000,t.length*45)))};
 const tt=$('#toast');if(tt){tt.setAttribute('role','status');tt.setAttribute('aria-live','polite')}
 
 /* ---------- deleting is undoable instead of asking first ---------- */

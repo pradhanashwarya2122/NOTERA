@@ -188,7 +188,7 @@ hr{border:0;border-top:1px solid var(--ln);margin:18px 0;width:100%}
 @media (max-width:560px){.addmenu{grid-template-columns:1fr;max-height:60vh;overflow:auto}}
 
 /* popovers */
-#thp,#hip{position:fixed;display:flex;flex-direction:column;gap:10px;background:var(--panel);border:1px solid var(--ln);border-radius:var(--r);box-shadow:var(--sh2);padding:14px;z-index:30;bottom:64px;left:12px;opacity:0;visibility:hidden;transform:translateY(6px);transition:opacity .16s ease,transform .22s var(--ease),visibility .16s;transform-origin:bottom left}
+#thp,#hip{position:fixed;display:flex;flex-direction:column;gap:10px;background:color-mix(in srgb,var(--panel) 86%,transparent);-webkit-backdrop-filter:saturate(180%) blur(28px);backdrop-filter:saturate(180%) blur(28px);border:1px solid var(--ln);border-radius:var(--r);box-shadow:var(--sh2);padding:14px;z-index:30;bottom:64px;left:12px;opacity:0;visibility:hidden;transform:translateY(6px);transition:opacity .16s ease,transform .22s var(--ease),visibility .16s;transform-origin:bottom left}
 #thp{width:260px;max-height:82vh;overflow:auto}#hip{width:340px;max-height:72vh;overflow:auto}
 #thp.show,#hip.show{opacity:1;visibility:visible;transform:none}
 #thp .tlabel,#hip .tlabel{font:600 11px var(--ui);color:var(--mut)}
@@ -1161,11 +1161,30 @@ body.fun .imgf:not(.x)::before{content:'';position:absolute;top:-9px;left:50%;wi
 .nsmsg{margin:0 0 14px;font:500 14px/1.5 var(--ui);white-space:pre-line;max-height:50vh;overflow:auto}
 .nsin{width:100%;box-sizing:border-box;margin:0 0 14px;padding:9px 11px;border-radius:10px;border:1px solid var(--veil2);background:var(--veil1);outline:0;font:400 14px var(--ui)}
 .nsin:focus{border-color:var(--y,#0a84ff);box-shadow:0 0 0 3px color-mix(in srgb,var(--y,#0a84ff) 20%,transparent)}
-.nsbt{display:flex;justify-content:flex-end;gap:8px}
+.nsbt{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
 .nsbt .b{min-height:34px;padding:0 16px;border-radius:999px;font-weight:600}
 .nsok{background:var(--tx)!important;color:var(--bg)!important}.nsok.danger{background:var(--er,#e5484d)!important;color:#fff!important}
 .nscan:hover{background:var(--veil2)}
 @media (prefers-reduced-motion:reduce){.nsbox,.addmenu{transition:none!important}}
+
+/* theme picker */
+.thgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.thc{display:flex;flex-direction:column;gap:5px;padding:0;text-align:left}
+.thv{display:block;position:relative;height:58px;border-radius:10px;background:var(--cb);border:1px solid var(--ln);overflow:hidden;transition:transform .25s var(--smooth,ease),box-shadow .2s}
+.thv i{position:absolute;left:0;top:0;bottom:0;width:30%;background:var(--cp)}
+.thv b{position:absolute;left:38%;height:4px;border-radius:4px;background:var(--ct);opacity:.55;top:14px;width:46%}.thv b+b{top:24px;width:34%;opacity:.3}.thv b.s{top:38px;width:22%;height:8px;opacity:1;background:var(--cy)}
+.thc:hover .thv{transform:translateY(-2px)}.thc.on .thv{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--y)}
+.thn{font:500 12px var(--ui);padding-left:2px}
+.thfun{display:flex;flex-wrap:wrap;gap:6px}
+.thf{display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 5px;border-radius:999px;background:var(--cb);color:var(--ct);border:1px solid var(--ln);font:500 12px var(--ui);transition:transform .2s var(--smooth,ease)}
+.thf i{width:14px;height:14px;border-radius:50%;background:var(--cy)}.thf:hover{transform:translateY(-1px)}.thf.on{box-shadow:0 0 0 2px var(--y)}
+.thcus{display:flex;flex-direction:column;gap:8px;padding:10px;border-radius:14px;background:var(--veil1)}
+.tsub{font:500 11px var(--ui);color:var(--mut)}
+.accrow{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.accd{width:22px;height:22px;border-radius:50%;background:var(--d);box-shadow:inset 0 0 0 1px rgba(0,0,0,.12);position:relative;cursor:pointer;transition:transform .2s var(--smooth,ease)}
+.accd:hover{transform:scale(1.12)}.accd.on{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--d)}
+.accd.pick{background:conic-gradient(#f43f5e,#f59e0b,#22c55e,#06b6d4,#6366f1,#d946ef,#f43f5e)}.accd.pick input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.threset{align-self:flex-start;font-size:12px}
 </style>
 <link rel="stylesheet" href="premium.css">
 </head><body>
@@ -1275,21 +1294,27 @@ const baseline=()=>{snapMap={};S.pages.forEach(p=>snapMap[p.id]=pj(p))};
 /* every page remembers when it was last edited (mt) so two laptops can merge page by page */
 function stamp(){S.pages.forEach(p=>{const j=pj(p);if(snapMap[p.id]!==j){p.mt=Date.now();snapMap[p.id]=j}})}
 function adopt(st){const id=cur;rev=st._rev||rev;delete st._rev;S=st;lastSnap=null;if(!P(id))cur=S.pages[0]?.id;baseline()}
-async function save(now){dirty=true;clearTimeout(tm);const f=async()=>{saving=true;const slow=setTimeout(()=>{if(saving)setSaveStatus('Saving…')},600);try{stamp();const r=await fetch('/api/state',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...S,_rev:rev})});if(!r.ok)throw 0;const d=await r.json();rev=d.rev;if(d.state){adopt({...d.state,_rev:d.rev});render()}dirty=false;clearTimeout(slow);setSaveStatus('Saved')}catch(e){clearTimeout(slow);setSaveStatus('Not saved — will retry. Your text is still here.',true)}saving=false};
+/* offline copy: every save is written to this browser's IndexedDB first, so nothing is lost if app.py stops. A copy marked dirty never reached the server */
+const localCopy={ok:false,db:null,
+ open(){if(this.db)return this.db;this.db=new Promise(res=>{try{const q=indexedDB.open('notera-offline',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>{this.ok=true;res(q.result)};q.onerror=q.onblocked=()=>res(null)}catch(e){res(null)}});return this.db},
+ async put(body,dirty){const db=await this.open();if(!db)return;await new Promise(r=>{try{const t=db.transaction('kv','readwrite');t.objectStore('kv').put({body,dirty,t:Date.now()},'state');t.oncomplete=t.onerror=t.onabort=r}catch(e){r()}})},
+ async get(){const db=await this.open();if(!db)return null;return new Promise(r=>{try{const q=db.transaction('kv').objectStore('kv').get('state');q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null)}catch(e){r(null)}})}};
+async function save(now){dirty=true;clearTimeout(tm);const f=async()=>{saving=true;const slow=setTimeout(()=>{if(saving)setSaveStatus('Saving…')},600);let body;try{stamp();body=JSON.stringify({...S,_rev:rev});await localCopy.put(body,true);const r=await fetch('/api/state',{method:'POST',headers:{'Content-Type':'application/json'},body});if(!r.ok)throw 0;const d=await r.json();rev=d.rev;clearTimeout(save.retry);if(d.state){adopt({...d.state,_rev:d.rev});render()}dirty=false;clearTimeout(slow);setSaveStatus('Saved');localCopy.put(JSON.stringify({...S,_rev:rev}),false)}catch(e){clearTimeout(slow);setSaveStatus(localCopy.ok?'Offline — kept on this device, will sync when the app is back':'Not saved — will retry. Your text is still here.',true);clearTimeout(save.retry);save.retry=setTimeout(()=>{if(!saving)save(1)},5000)}saving=false};
  if(now)await f();else tm=setTimeout(f,400)}
 /* in-app sheets instead of the browser's alert/confirm/prompt: keep focus and the text selection, Esc cancels, Enter confirms */
 function _sheet(o){return new Promise(res=>{const sel=getSelection(),rg=sel.rangeCount?sel.getRangeAt(0).cloneRange():null,prevF=document.activeElement,isIn=o.input!=null;
  const w=document.createElement('div');w.className='nsheet';
- w.innerHTML='<div class="nsbox" role="'+(o.cancel===false?'alertdialog':'dialog')+'" aria-modal="true"><p class="nsmsg"></p>'+(isIn?'<input class="nsin" spellcheck="false">':'')+'<div class="nsbt">'+(o.cancel===false?'':'<button class="b nscan" type="button">Cancel</button>')+'<button class="b nsok'+(o.danger?' danger':'')+'" type="button"></button></div></div>';
- w.querySelector('.nsmsg').textContent=o.msg;const ok=w.querySelector('.nsok'),inp=w.querySelector('.nsin');ok.textContent=o.ok||'OK';if(inp)inp.value=o.input;
+ w.innerHTML='<div class="nsbox" role="'+(o.cancel===false?'alertdialog':'dialog')+'" aria-modal="true"><p class="nsmsg"></p>'+(isIn?'<input class="nsin" spellcheck="false">':'')+'<div class="nsbt">'+(o.cancel===false?'':'<button class="b nscan" type="button">Cancel</button>')+(o.choices?o.choices.map((c,k)=>'<button class="b nsch'+(k?'':' nsok')+'" data-k="'+k+'" type="button"></button>').join(''):'<button class="b nsok'+(o.danger?' danger':'')+'" type="button"></button>')+'</div></div>';
+ w.querySelector('.nsmsg').textContent=o.msg;const ok=w.querySelector('.nsok'),inp=w.querySelector('.nsin');if(o.choices)w.querySelectorAll('.nsch').forEach(b=>{b.textContent=o.choices[+b.dataset.k];b.onclick=()=>done(+b.dataset.k)});else ok.textContent=o.ok||'OK';if(inp)inp.value=o.input;
  let fin=false;const done=v=>{if(fin)return;fin=true;w.classList.remove('show');setTimeout(()=>w.remove(),240);document.removeEventListener('keydown',kd,true);
   try{if(prevF&&prevF.focus&&prevF!==document.body)prevF.focus({preventScroll:true});if(rg){sel.removeAllRanges();sel.addRange(rg)}}catch(e){}res(v)},
-  no=()=>done(isIn?null:false),yes=()=>done(isIn?inp.value:true),
+  no=()=>done(isIn||o.choices?null:false),yes=()=>done(o.choices?0:isIn?inp.value:true),
   kd=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();no()}else if(e.key==='Enter'&&!e.isComposing&&!e.shiftKey){e.preventDefault();e.stopPropagation();yes()}else if(e.key==='Tab'){const f=[...w.querySelectorAll('input,button')],i=f.indexOf(document.activeElement);e.preventDefault();f[(i+(e.shiftKey?-1:1)+f.length)%f.length].focus()}};
- document.addEventListener('keydown',kd,true);ok.onclick=yes;const cn=w.querySelector('.nscan');if(cn)cn.onclick=no;w.onpointerdown=e=>{if(e.target===w)no()};
+ document.addEventListener('keydown',kd,true);if(!o.choices)ok.onclick=yes;const cn=w.querySelector('.nscan');if(cn)cn.onclick=no;w.onpointerdown=e=>{if(e.target===w)no()};
  document.body.append(w);requestAnimationFrame(()=>w.classList.add('show'));(inp||ok).focus({preventScroll:true});if(inp)inp.select()})}
 function ask(msg,o={}){return _sheet({msg,ok:o.ok||(/Trash/.test(msg)?'Move to Trash':/Delete/.test(msg)?'Delete':/^Restore/.test(msg)?'Restore':/^Stop sharing/.test(msg)?'Stop sharing':'OK'),danger:o.danger??/Trash|Delete|Stop sharing/.test(msg)})}
 function askText(msg,def){return _sheet({msg,input:def==null?'':String(def),ok:'Done'})}
+function choose(msg,opts){return _sheet({msg,choices:opts})}
 function note(msg){return _sheet({msg,ok:'OK',cancel:false})}
 function toast(t){const e=$('#toast');e.textContent=t;e.className='s';clearTimeout(toast.t);toast.t=setTimeout(()=>e.className='',1800)}
 const P=id=>S.pages.find(p=>p.id===id),page=()=>P(cur);
@@ -1628,6 +1653,20 @@ function looksLikeMarkdown(plain){
  return /^#{1,6}\s/m.test(plain)||/^\s*[-*+]\s+/m.test(plain)||/^\s*\d+[.)]\s+/m.test(plain)||/^```/m.test(plain)||/^>\s?/m.test(plain)||(/\|/.test(plain)&&/^[\s|:-]*-[\s|:-]*$/m.test(plain))}
 function titleFit(){const t=document.getElementById('ti');if(t&&t.tagName==='TEXTAREA'){t.style.height='auto';t.style.height=t.scrollHeight+'px'}}
 addEventListener('resize',titleFit);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(titleFit);
+const autoPrompt=()=>{try{return localStorage.getItem('nt.autoprompt')!=='0'}catch(e){return true}};
+/* a friendly label for where the answer came from, when the clipboard tells us */
+function sourceLabel(html,plain){const h=(html||'').slice(0,4000);
+ if(/chatgpt|openai/i.test(h))return'ChatGPT';if(/claude\.ai|anthropic/i.test(h))return'Claude';if(/gemini\.google|bard/i.test(h))return'Gemini';if(/perplexity/i.test(h))return'Perplexity';if(/copilot/i.test(h))return'Copilot';
+ if(/stackoverflow|stackexchange/i.test(h))return'Stack Overflow';if(/<pre|```/.test(h+plain))return'Answer with code';return'Pasted answer'}
+/* turn a prompt box into ordinary blocks */
+function splitPrompt(id){const p=page(),i=p.blocks.findIndex(b=>b.id===id);if(i<0)return;const b=p.blocks[i];
+ const root=new DOMParser().parseFromString(b.h||'','text/html').body,bs=[];
+ [...root.childNodes].forEach(n=>{if(n.nodeType===3){if(n.textContent.trim())bs.push({id:uid(),t:'p',h:esc(n.textContent.trim())});return}if(n.nodeType!==1)return;const tg=n.tagName.toLowerCase();
+  if(tg==='p'&&!n.querySelector('img')){if(n.textContent.trim())bs.push({id:uid(),t:'p',h:n.innerHTML});return}
+  if(/^h[1-6]$/.test(tg)){bs.push({id:uid(),t:+tg[1]<=1?'h1':+tg[1]===2?'h2':'h3',h:n.innerHTML});return}
+  if(tg==='blockquote'){bs.push({id:uid(),t:'quote',h:n.innerHTML});return}
+  const w=document.createElement('div');w.append(n.cloneNode(true));bs.push(...htmlToBlocks(w))});
+ if(!bs.length)return;snap();p.blocks.splice(i,1,...bs);save();render();toast('Split into '+bs.length+' block'+(bs.length>1?'s':''),'Undo',()=>undo())}
 let splitPaste=false;document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.shiftKey&&(e.key==='v'||e.key==='V'))splitPaste=true},true);document.addEventListener('keyup',e=>{if(e.key==='Shift')setTimeout(()=>splitPaste=false,50)});
 function pasteH(e){const cd=e.clipboardData,plain=cd.getData('text/plain'),t=plain.trim(),html=cd.getData('text/html');
  const files=[...cd.files].filter(f=>f.type.startsWith('image/'));
@@ -1635,8 +1674,11 @@ function pasteH(e){const cd=e.clipboardData,plain=cd.getData('text/plain'),t=pla
  {let nb=cd.getData('application/x-notera-blocks');if(!nb&&window.__nb&&window.__nb.text===plain)nb=window.__nb.json;if(nb){try{const d=JSON.parse(nb);if(d&&d.v===1&&Array.isArray(d.blocks)&&d.blocks.length){e.preventDefault();const gm={};const bs=d.blocks.slice(0,500).map(b=>{const c=JSON.parse(JSON.stringify(b));c.id=uid();delete c.cv;delete c.rg;if(c.gid){gm[c.gid]=gm[c.gid]||uid();c.gid=gm[c.gid]}return c});insertBlocks(e,bs);return}}catch(x){}}}
  /* 0b) native Paste prompt: a whole answer (rich or multi-paragraph) lands in one box, wherever you paste. Ctrl+Shift+V splits it into blocks instead */
  if(!splitPaste&&!e.target.closest?.('.pbody,td,th,.tbl')&&!(!html&&/^[^\n]*\t/.test(t))){
+  /* pure code (no prose around it) becomes a code block with its language guessed */
+  {const lines=t.split('\n'),prose=lines.filter(x=>/^[A-Z][^{};=<>]*[.!?:]$/.test(x.trim())&&x.trim().split(' ').length>4).length,lg=guessLang(t);
+   if(lines.length>=3&&lg!=='text'&&prose===0&&(!html||/^\s*(<[^>]+>\s*)*<pre/i.test(html.replace(/<meta[^>]*>/i,'')))){e.preventDefault();insertBlocks(e,[{id:uid(),t:'code',lang:lg,h:t,out:''}]);return}}
   const big=html?(/<(h[1-6]|ul|ol|table|pre|blockquote|hr)\b/i.test(html)||/\n\s*\n/.test(t)||t.length>400):(/\n[ \t]*\n/.test(plain)||(/\n/.test(plain)&&looksLikeMarkdown(plain)));
-  if(big){const out=promptHtml(cd);if(out.trim()){e.preventDefault();insertBlocks(e,[{id:uid(),t:'prompt',h:out}]);return}}}
+  if(big&&autoPrompt()){const out=promptHtml(cd);if(out.trim()){e.preventDefault();const nb={id:uid(),t:'prompt',h:out,label:sourceLabel(html,plain)};insertBlocks(e,[nb]);toast('Kept together in one box','Split into blocks',()=>splitPrompt(nb.id));return}}}
  splitPaste=false;
  /* 1) rich HTML wins when it carries real structure or figures; clipboard image files are then ignored so nothing is duplicated */
  if(html){const blocks=htmlToBlocks(new DOMParser().parseFromString(html,'text/html').body);
@@ -1751,17 +1793,8 @@ function saveMd(){const p=page(),tx=h=>(h||'').replace(/<a [^>]*href="([^"]*)"[^
  dl((p.title||'notes').replace(/\W+/g,'_')+'.md','# '+(p.title||'Untitled')+'\n\n'+(p.tags.length?'Tags: '+p.tags.join(', ')+'\n\n':'')+body+'\n','text/markdown');toast('Markdown downloaded')}
 /* io */
 function dl(n,t,m){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:m}));a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)}
-$('#ex').onclick=async()=>{const b=$('#ex'),lbl=b.querySelector('.lbl')||b,old=lbl.textContent;lbl.textContent='Saving…';
- try{await save(1);lbl.textContent='Downloading…';
-  const r=await fetch('/api/export-notes/download');if(!r.ok)throw new Error('server returned '+r.status);
-  const blob=await r.blob();
-  const cd=r.headers.get('Content-Disposition')||'';const m=cd.match(/filename="([^"]+)"/);
-  const name=m?m[1]:'notera-notes-'+new Date().toISOString().slice(0,10)+'.json';
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();
-  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
-  toast('Backup saved — this file holds all your text, code and images')}
- catch(e){toast('Export failed — is app.py still running? ('+e.message+')')}
- lbl.textContent=old};
+$('#ex').onclick=async()=>{const b=$('#ex'),lbl=b.querySelector('.lbl')||b,old=lbl.textContent;lbl.textContent='Exporting…';b.disabled=true;
+ try{await safeDownload('/api/export-notes/download','notera-notes-'+new Date().toISOString().slice(0,10)+'.json','your backup file',/json/)}finally{lbl.textContent=old;b.disabled=false}};
 $('#im').onclick=()=>$('#fi').click();
 /* master save: writes current notes + a full zip backup of the whole NOTERA folder to disk */
 let masterSaving=false;
@@ -1775,10 +1808,19 @@ async function masterSave(){if(masterSaving)return;masterSaving=true;const b=$('
 $('#ms').onclick=masterSave;
 $('#fi').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
  if(f.size>200*1024*1024)return note('That file is larger than 200 MB.');
- try{const d=JSON.parse(await f.text());if(!d||!Array.isArray(d.pages))throw new Error('no pages');let n=0,skipped=0;snap();
-  d.pages.slice(0,20000).forEach(p0=>{const p=cleanImportedPage(p0);if(!p){skipped++;return}if(P(p.id)){skipped++;return}S.pages.push(p);n++});
-  if(!n&&skipped)return note('Nothing was imported: every page was already here or malformed.');
-  save(1);render();toast(n+' page'+(n===1?'':'s')+' imported'+(skipped?', '+skipped+' skipped (already here or malformed)':''))}catch(err){note('That is not a valid Notera backup file.')}};
+ let d;try{d=JSON.parse(await f.text());if(!d||!Array.isArray(d.pages))throw 0}catch(err){return note('That is not a Notera backup file. Pick a .json file made with Export notes.')}
+ const pages=d.pages.slice(0,20000).map(cleanImportedPage),bad=pages.filter(x=>!x).length,good=pages.filter(Boolean),clash=good.filter(p=>P(p.id));
+ if(!good.length)return note('Nothing to import: the file has no readable pages.');
+ let mode='skip';
+ if(clash.length){const c=await choose(clash.length+' of the '+good.length+' pages in this file are already here. What should happen to those?',['Keep both','Replace mine','Skip them']);if(c==null)return;mode=['both','replace','skip'][c]}
+ snap();let n=0,rep=0,sk=0;const idMap={};
+ if(mode==='both')clash.forEach(p=>{idMap[p.id]=uid()});
+ good.forEach(p=>{if(idMap[p.id]){p.id=idMap[p.id];p.title=(p.title||'Untitled')+' (imported)'}});
+ good.forEach(p=>{if(p.parent&&idMap[p.parent])p.parent=idMap[p.parent]});
+ good.forEach(p=>{const ex=P(p.id);if(ex){if(mode==='replace'){S.pages[S.pages.indexOf(ex)]=p;rep++}else sk++}else{S.pages.push(p);n++}});
+ S.pages.forEach(p=>{if(p.parent&&!P(p.parent))p.parent=null});
+ await save(1);render();
+ toast([n&&n+' added',rep&&rep+' replaced',sk&&sk+' skipped',bad&&bad+' unreadable'].filter(Boolean).join(', ')+'. Undo with Ctrl+Z','Undo',()=>undo())};
 $('#np').onclick=e=>startNewPage(e);
 $('#q').oninput=e=>{q=e.target.value.trim().toLowerCase();renderSide()};
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='s'){e.preventDefault();masterSave()}});
@@ -1987,30 +2029,63 @@ const FUN={light:['#e5484d','#f59e0b','#2ea043','#0ea5e9','#8b5cf6','#ec4899'],d
 THEMES.rose=T('Rose','light',{...THEMES.light,label:'Rose',scheme:'light',bg:'#fffafb',panel:'#fffafb',panel2:'#fdf0f3',bg3:'#fbe6ec',y:'#d6336c',ac:'#d6336c',yd:'#b02a58',codebg:'#fdf0f3'});
 THEMES.meadow=T('Meadow','light',{...THEMES.light,label:'Meadow',scheme:'light',bg:'#fbfdfa',panel:'#fbfdfa',panel2:'#eff6ee',bg3:'#e3eee2',y:'#2f9e44',ac:'#2f9e44',yd:'#237a34',codebg:'#eff6ee'});
 FUN.rose=['#d6336c','#f08c00','#2f9e44','#1c7ed6','#9c36b5','#e8590c'];FUN.meadow=['#2f9e44','#f59f00','#1098ad','#4263eb','#ae3ec9','#e64980'];
+/* 4 main themes; everything else is a fun theme. Each one can be tuned (accent, background tint, contrast) and remembers its own tuning */
+Object.assign(THEMES.light,{label:'Paper',group:'main'});Object.assign(THEMES.dark,{label:'Midnight',group:'main'});Object.assign(THEMES.sepia,{label:'Sepia',group:'main'});Object.assign(THEMES.slate,{label:'Slate',group:'main'});
+const funTheme=(label,base,o,fun)=>{THEMES[o.k]=T(label,THEMES[base].scheme,{...THEMES[base],label,group:'fun',...o.v});FUN[o.k]=fun};
+funTheme('Synthwave','dark',{k:'synth',v:{bg:'#1a1033',panel:'#1d1238',panel2:'#24174a',bg3:'#2e1d5c',tx:'#f5e9ff',mut:'#a48cc9',ln:'rgba(255,120,220,.16)',y:'#ff4fd8',yd:'#d93bb6',codebg:'#140c29',codetx:'#f5e9ff',veil1:'rgba(255,120,220,.05)',veil2:'rgba(255,120,220,.1)',kw:'#ff4fd8',st:'#5ef2ff',nm:'#ffd84f',cm:'#7a64a3',bi:'#ff9e4f'}},['#ff4fd8','#ffd84f','#5ef2ff','#7cff7a','#b388ff','#ff7a7a']);
+funTheme('Ocean','light',{k:'ocean',v:{bg:'#f4fafd',panel:'#f4fafd',panel2:'#e6f3f9',bg3:'#d5ebf5',tx:'#0f2a3a',mut:'#6a8796',ln:'rgba(15,60,90,.12)',y:'#0284c7',yd:'#0369a1',codebg:'#e6f3f9',codetx:'#0f2a3a'}},['#0284c7','#0d9488','#f59e0b','#e11d48','#7c3aed','#16a34a']);
+funTheme('Candy','light',{k:'candy',v:{bg:'#fff7fb',panel:'#fff7fb',panel2:'#ffeaf4',bg3:'#ffdcec',tx:'#3a1f2d',mut:'#a07a8d',ln:'rgba(200,60,130,.13)',y:'#ec4899',yd:'#be185d',codebg:'#ffeaf4',codetx:'#3a1f2d'}},['#ec4899','#a855f7','#06b6d4','#f97316','#22c55e','#eab308']);
+funTheme('Forest','dark',{k:'forest',v:{bg:'#111a14',panel:'#111a14',panel2:'#16221a',bg3:'#1d2c22',tx:'#e2efe4',mut:'#83a08a',ln:'rgba(150,220,170,.1)',y:'#4ade80',yd:'#22c55e',codebg:'#0d150f',codetx:'#e2efe4',veil1:'rgba(150,220,170,.04)',veil2:'rgba(150,220,170,.08)',kw:'#fbbf24',st:'#86efac',nm:'#7dd3fc',cm:'#5f7a66',bi:'#f9a8d4'}},['#4ade80','#fbbf24','#7dd3fc','#f9a8d4','#c4b5fd','#fb923c']);
+funTheme('Terminal','dark',{k:'term',v:{bg:'#0a0f0a',panel:'#0a0f0a',panel2:'#0f170f',bg3:'#142014',tx:'#b6f5b6',mut:'#5f9a5f',ln:'rgba(80,255,80,.14)',y:'#39ff14',yd:'#2bcc0f',codebg:'#050905',codetx:'#b6f5b6',veil1:'rgba(80,255,80,.04)',veil2:'rgba(80,255,80,.09)',kw:'#39ff14',st:'#ffe66d',nm:'#5ef2ff',cm:'#3f6b3f',bi:'#ff9f43'}},['#39ff14','#ffe66d','#5ef2ff','#ff6b6b','#c792ea','#ff9f43']);
+funTheme('Sunset','light',{k:'sunset',v:{bg:'#fff8f1',panel:'#fff8f1',panel2:'#ffeedd',bg3:'#ffe1c7',tx:'#3b2216',mut:'#a6806a',ln:'rgba(200,90,30,.14)',y:'#ea580c',yd:'#c2410c',codebg:'#ffeedd',codetx:'#3b2216'}},['#ea580c','#db2777','#ca8a04','#7c3aed','#0891b2','#16a34a']);
+funTheme('Lavender','light',{k:'lav',v:{bg:'#faf8ff',panel:'#faf8ff',panel2:'#f1ecff',bg3:'#e6ddff',tx:'#2a2340',mut:'#8a80a8',ln:'rgba(90,60,200,.12)',y:'#7c3aed',yd:'#6d28d9',codebg:'#f1ecff',codetx:'#2a2340'}},['#7c3aed','#db2777','#0891b2','#ea580c','#16a34a','#ca8a04']);
+THEMES.rose.group=THEMES.meadow.group='fun';
 Object.keys(FUN).forEach(k=>FUN[k].forEach((c,i)=>THEMES[k]['f'+(i+1)]=c));
+const custAll=()=>{try{return JSON.parse(localStorage.getItem('nt.cust')||'{}')}catch(e){return{}}};
+const custOf=n=>custAll()[n]||{};
+function setCust(n,patch){const a=custAll(),c={...(a[n]||{}),...patch};Object.keys(c).forEach(k=>{if(c[k]==null||c[k]==='')delete c[k]});if(Object.keys(c).length)a[n]=c;else delete a[n];try{localStorage.setItem('nt.cust',JSON.stringify(a))}catch(e){}}
+function mixHex(a,b,t){const A=parseInt(a.slice(1),16),B=parseInt(b.slice(1),16),m=(sh)=>Math.round(((A>>sh)&255)*(1-t)+((B>>sh)&255)*t);return'#'+[16,8,0].map(sh=>m(sh).toString(16).padStart(2,'0')).join('')}
+const isHex=v=>/^#[0-9a-f]{6}$/i.test(v||'');
 function setFun(on){document.body.classList.toggle('fun',on);try{localStorage.setItem('nt.fun',on?'1':'0')}catch(e){}}
 try{setFun(localStorage.getItem('nt.fun')!=='0')}catch(e){setFun(true)}
 function hexDark(hex,amt){const n=parseInt(hex.slice(1),16),r=Math.max(0,((n>>16)&255)*(1-amt)|0),g=Math.max(0,((n>>8)&255)*(1-amt)|0),b=Math.max(0,(n&255)*(1-amt)|0);return'#'+[r,g,b].map(x=>x.toString(16).padStart(2,'0')).join('')}
 function luminance(hex){const n=parseInt(hex.slice(1),16);return(0.299*((n>>16)&255)+0.587*((n>>8)&255)+0.114*(n&255))/255}
 function setAccentVars(accent){const root=document.documentElement.style;
  root.setProperty('--y',accent);root.setProperty('--yd',hexDark(accent,.2));root.setProperty('--ac',accent)}
-function applyTheme(name,accent){const t=THEMES[name]||THEMES.light,root=document.documentElement.style;
- Object.entries(t).forEach(([k,v])=>{if(k!=='label'&&k!=='scheme')root.setProperty('--'+k,v)});root.setProperty('color-scheme',t.scheme);
+function applyTheme(name,accent){if(!THEMES[name])name='light';if(accent)setCust(name,{accent});const t={...THEMES[name]},c=custOf(name),root=document.documentElement.style,dk=t.scheme==='dark';accent=c.accent||null;
+ const tint={warm:'#ff9f40',cool:'#3b9cff',accent:accent||t.y}[c.tint];
+ if(tint)['bg','panel','panel2','bg3','codebg'].forEach(k=>{if(isHex(t[k]))t[k]=mixHex(t[k],tint,dk?.07:.045)});
+ if(c.contrast==='high'){if(isHex(t.mut)&&isHex(t.tx))t.mut=mixHex(t.mut,t.tx,.45);t.ln=dk?'rgba(255,255,255,.18)':'rgba(0,0,0,.17)';if(isHex(t.tx))t.tx=mixHex(t.tx,dk?'#ffffff':'#000000',.5)}
+ else if(c.contrast==='soft'){if(isHex(t.tx)&&isHex(t.bg))t.tx=mixHex(t.tx,t.bg,.14);if(isHex(t.mut)&&isHex(t.bg))t.mut=mixHex(t.mut,t.bg,.15)}
+ Object.entries(t).forEach(([k,v])=>{if(k!=='label'&&k!=='scheme'&&k!=='group')root.setProperty('--'+k,v)});root.setProperty('color-scheme',t.scheme);
  if(accent)setAccentVars(accent);
  try{localStorage.setItem('nt.theme',name);if(accent)localStorage.setItem('nt.accent',accent);else localStorage.removeItem('nt.accent')}catch(e){}
  drawThemePanel(name,accent)}
-function drawThemePanel(active,accent){const p=$('#thp');
- p.innerHTML='<label class="funtg"><input type="checkbox" id="funtg" '+(document.body.classList.contains('fun')?'checked':'')+'> <span><b>Colourful notes</b><i>Rainbow bullets and coloured headings</i></span></label><div class="tlabel">Theme presets</div><div class="swgrid">'+Object.entries(THEMES).map(([k,t])=>{return`<div class="sw ${k===active&&!accent?'on':''}" data-th="${k}" style="background:${t.bg};color:${t.tx}"><i style="background:${t.y}"></i><span>${t.label}</span></div>`}).join('')+'</div>'
- +'<div class="tlabel">Custom accent color</div><div class="acc"><input type="color" id="accPick" value="'+(accent||(THEMES[active]||THEMES.light).y)+'"><button class="b" id="accClear">Reset</button></div>'
+function drawThemePanel(active){const p=$('#thp'),c=custOf(active),t=THEMES[active]||THEMES.light,ac=c.accent||t.y;
+ const card=([k,x])=>`<button class="thc ${k===active?'on':''}" data-th="${k}" style="--cb:${x.bg};--cp:${x.panel2};--ct:${x.tx};--cy:${x.y}" title="${x.label}"><span class="thv"><i></i><b></b><b></b><b class="s"></b></span><span class="thn">${x.label}</span></button>`;
+ const chip=([k,x])=>`<button class="thf ${k===active?'on':''}" data-th="${k}" style="--cb:${x.bg};--cy:${x.y};--ct:${x.tx}"><i></i>${x.label}</button>`;
+ const seg=(id,v,opts)=>`<div class="seg" id="${id}">`+opts.map(([val,lab])=>`<button data-v="${val}" class="${(v||'')===val?'on':''}">${lab}</button>`).join('')+'</div>';
+ const E=Object.entries(THEMES);
+ p.innerHTML='<div class="tlabel">Theme</div><div class="thgrid">'+E.filter(([k,x])=>x.group==='main').map(card).join('')+'</div>'
+ +'<div class="tlabel">Fun themes</div><div class="thfun">'+E.filter(([k,x])=>x.group!=='main').map(chip).join('')+'</div>'
+ +'<div class="thcus"><div class="tlabel">Customize '+esc(t.label)+'</div>'
+ +'<div class="tsub">Accent</div><div class="accrow">'+[t.y,...(FUN[active]||[])].filter((v,i,a)=>a.indexOf(v)===i).slice(0,7).map(v=>`<button class="accd ${v.toLowerCase()===ac.toLowerCase()?'on':''}" data-ac="${v}" style="--d:${v}" title="${v}"></button>`).join('')+'<label class="accd pick" title="Any colour" style="--d:'+ac+'"><input type="color" id="accPick" value="'+ac+'"></label></div>'
+ +'<div class="tsub">Background</div>'+seg('tintseg',c.tint,[['','Plain'],['warm','Warm'],['cool','Cool'],['accent','Accent']])
+ +'<div class="tsub">Contrast</div>'+seg('conseg',c.contrast,[['soft','Soft'],['','Standard'],['high','High']])
+ +'<button class="b threset" id="accClear">Reset '+esc(t.label)+'</button></div>'
+ +'<label class="funtg"><input type="checkbox" id="funtg" '+(document.body.classList.contains('fun')?'checked':'')+'> <span><b>Colourful notes</b><i>Rainbow bullets and coloured headings</i></span></label>'
+ +'<label class="funtg"><input type="checkbox" id="aptg" '+(autoPrompt()?'checked':'')+'> <span><b>Keep pasted answers together</b><i>Long pastes land in one box. Ctrl+Shift+V splits them</i></span></label>'
  +'<div class="tlabel">Page width</div><div class="seg" id="lyseg"><button data-l="0" class="'+(document.body.classList.contains('wide')?'':'on')+'">Centered</button><button data-l="1" class="'+(document.body.classList.contains('wide')?'on':'')+'">Full width</button></div>'
  +'<div class="tlabel">UI font</div><select class="fsel" id="uiFont">'+FONTS.ui.map(f=>`<option value="${f.v}" ${curUiFont===f.v?'selected':''}>${f.n}</option>`).join('')+'</select>'
  +'<div class="tlabel">Heading font</div><select class="fsel" id="dispFont">'+FONTS.disp.map(f=>`<option value="${f.v}" ${curDispFont===f.v?'selected':''}>${f.n}</option>`).join('')+'</select>'
  +'<div class="tlabel">Code font</div><select class="fsel" id="monoFont">'+FONTS.mono.map(f=>`<option value="${f.v}" ${curMonoFont===f.v?'selected':''}>${f.n}</option>`).join('')+'</select>';
- p.querySelectorAll('.sw').forEach(e=>e.onclick=()=>applyTheme(e.dataset.th));
- const accPick=$('#accPick');
- accPick.oninput=e=>{setAccentVars(e.target.value);try{localStorage.setItem('nt.accent',e.target.value)}catch(err){}};
- accPick.onchange=()=>drawThemePanel(active,accPick.value);
- $('#accClear').onclick=()=>applyTheme(active);$('#funtg').onchange=e=>setFun(e.target.checked);
+ p.querySelectorAll('[data-th]').forEach(e=>e.onclick=()=>applyTheme(e.dataset.th));
+ p.querySelectorAll('[data-ac]').forEach(e=>e.onclick=()=>{setCust(active,{accent:e.dataset.ac===t.y?null:e.dataset.ac});applyTheme(active)});
+ const accPick=$('#accPick');accPick.oninput=e=>setAccentVars(e.target.value);accPick.onchange=()=>{setCust(active,{accent:accPick.value});applyTheme(active)};
+ p.querySelectorAll('#tintseg button').forEach(b=>b.onclick=()=>{setCust(active,{tint:b.dataset.v||null});applyTheme(active)});
+ p.querySelectorAll('#conseg button').forEach(b=>b.onclick=()=>{setCust(active,{contrast:b.dataset.v||null});applyTheme(active)});
+ $('#accClear').onclick=()=>{setCust(active,{accent:null,tint:null,contrast:null});applyTheme(active)};$('#funtg').onchange=e=>setFun(e.target.checked);
+ $('#aptg').onchange=e=>{try{localStorage.setItem('nt.autoprompt',e.target.checked?'1':'0')}catch(x){}};
  $('#uiFont').onchange=e=>applyFont('ui',e.target.value);$('#dispFont').onchange=e=>applyFont('disp',e.target.value);p.querySelectorAll('#lyseg button').forEach(x=>x.onclick=()=>setLayout(x.dataset.l==='1'));
  $('#monoFont').onchange=e=>applyFont('mono',e.target.value)}
 $('#thb').onclick=e=>{e.stopPropagation();$('#thp').classList.toggle('show')};
@@ -2126,7 +2201,8 @@ function promptHtml(cd){
  return out}
 function promptEl(b){
  const bx=document.createElement('div');bx.className='pbox'+(b.col?' col':'');
- bx.innerHTML='<div class="pbh"><span class="pbl">Paste prompt</span><span class="pba"><button type="button" data-x="copy" title="Copy this whole answer">Copy</button><button type="button" data-x="fold" title="Shrink or expand this box">'+(b.col?'Expand':'Collapse')+'</button></span></div>';
+ bx.innerHTML='<div class="pbh"><span class="pbl" contenteditable="plaintext-only" spellcheck="false" title="Click to rename this box"></span><span class="pba"><button type="button" data-x="split" title="Turn this answer into separate, movable blocks">Split</button><button type="button" data-x="copy" title="Copy this whole answer">Copy</button><button type="button" data-x="fold" title="Shrink or expand this box">'+(b.col?'Expand':'Collapse')+'</button></span></div>';
+ {const lb=bx.querySelector('.pbl');lb.textContent=b.label||'Paste prompt';lb.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();lb.blur()}};lb.onblur=()=>{const v=lb.textContent.trim().slice(0,40);if(v&&v!=='Paste prompt')b.label=v;else delete b.label;lb.textContent=b.label||'Paste prompt';save()}}
  const c=document.createElement('div');c.className='ce doc pbody';c.contentEditable=true;
  c.dataset.ph='Paste an AI answer here with Ctrl+V. The whole answer stays together in this one box.';c.innerHTML=b.h||'';
  const ol=()=>{clearTimeout(buildOutline.t);buildOutline.t=setTimeout(buildOutline,350)};
@@ -2139,6 +2215,7 @@ function promptEl(b){
  c.onkeydown=e=>{if(e.key==='Tab'){e.preventDefault();document.execCommand('insertText',false,'    ')}};
  bx.append(c);
  bx.querySelector('.pba').onclick=async e=>{const x=e.target.closest('button')?.dataset.x;if(!x)return;
+  if(x==='split'){splitPrompt(b.id);return}
   if(x==='fold'){b.col=!b.col;if(!b.col)delete b.col;bx.classList.toggle('col',!!b.col);e.target.textContent=b.col?'Expand':'Collapse';save()}
   else{const txt=c.innerText;try{await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([c.innerHTML],{type:'text/html'}),'text/plain':new Blob([txt],{type:'text/plain'})})])}catch(err){try{await navigator.clipboard.writeText(txt)}catch(e2){}}toast('Copied')}};
  return bx}
@@ -3013,8 +3090,19 @@ function cleanImportedPage(p){if(!p||typeof p!=='object'||typeof p.id!=='string'
   q.blocks.push(c)});
  return q.blocks.length?q:null}
 function downloadFrom(url){const a=document.createElement('a');a.href=url;a.download='';document.body.append(a);a.click();a.remove()}
-$('#exmd').onclick=()=>{toast('Preparing your Markdown export...');downloadFrom('/api/export/markdown.zip')};
-$('#excsv').onclick=()=>{downloadFrom('/api/export/problems.csv');toast('Problems exported as CSV')};
+/* verified export: save first, fetch, check it really is the file (not an error page), then hand it to the browser. Errors stay up with Retry */
+async function safeDownload(url,fallback,what,expect){const go=()=>safeDownload(url,fallback,what,expect);
+ toast('Preparing '+what+'…','',null);
+ try{await save(1);if(dirty)throw new Error('your latest edits are not saved yet');
+  const r=await fetch(url);if(!r.ok)throw new Error('the app answered '+r.status);
+  const ct=r.headers.get('Content-Type')||'';if(expect&&!expect.test(ct))throw new Error('got '+(ct.split(';')[0]||'an unknown file')+' instead');
+  const blob=await r.blob();if(!blob.size)throw new Error('the file came back empty');
+  const m=(r.headers.get('Content-Disposition')||'').match(/filename="?([^";]+)"?/),name=m?m[1]:fallback;
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  const n=S.pages.filter(x=>!x.folder).length;toast('Saved '+name+' · '+n+' page'+(n===1?'':'s')+', '+(blob.size>1048576?(blob.size/1048576).toFixed(1)+' MB':Math.max(1,Math.round(blob.size/1024))+' KB'));return true}
+ catch(e){toast('Export failed: '+e.message+'. Nothing was downloaded.','Retry',go);return false}}
+$('#exmd').onclick=()=>safeDownload('/api/export/markdown.zip','notera-markdown.zip','your Markdown export',/zip|octet/);
+$('#excsv').onclick=()=>safeDownload('/api/export/problems.csv','notera-problems.csv','the problems spreadsheet',/csv/);
 /* ---------- collapsible sections ---------- */
 const headLvl=b=>{const m=/^h([1-3])$/.exec(b.t);return m?+m[1]:0};
 function applyFolds(){const p=page();if(p.mode==='canvas')return;const kids=blkEls();let head=null,hl=0,n=0,headEl=null;
@@ -3621,7 +3709,11 @@ function showWelcome(info){const w=$('#wel');let step=1;const done=async after=>
  draw();w.classList.add('show')}
 
 async function loadMe(){try{ME=await (await fetch('/api/me')).json();renderProfile();await refreshNet();setInterval(refreshNet,5000);maybeWelcome()}catch(e){}}
-async function boot(){try{const r=await fetch('/api/state');if(r.ok){adopt(await r.json())}setSaveStatus('Saved')}catch(e){setSaveStatus('Could not load from server',true)}
+async function boot(){const lc=await localCopy.get();
+ try{const r=await fetch('/api/state');if(!r.ok)throw 0;adopt(await r.json());setSaveStatus('Saved');
+  /* edits that never reached the server last time: send them now, the server merges page by page */
+  if(lc&&lc.dirty){try{const r2=await fetch('/api/state',{method:'POST',headers:{'Content-Type':'application/json'},body:lc.body});const d=await r2.json();if(d.ok){rev=d.rev;if(d.state)adopt({...d.state,_rev:d.rev});localCopy.put(JSON.stringify({...S,_rev:rev}),false);toast('Recovered edits made while the app was offline')}}catch(e){}}}
+ catch(e){if(lc){try{adopt(JSON.parse(lc.body));setSaveStatus('Offline — using the copy on this device',true);dirty=true;save.retry=setTimeout(()=>save(1),5000)}catch(x){setSaveStatus('Could not load from server',true)}}else setSaveStatus('Could not load from server',true)}
  /* a refresh returns to the same page; a fresh launch opens Home */
  let sv=null;try{sv=JSON.parse(sessionStorage.getItem('nt.view')||'null')}catch(e){}
  if(sv&&sv.c&&P(sv.c)){cur=sv.c;if(sv.h){homeOn=true;homeMode=sv.m==='lib'||sv.m==='road'?sv.m:'home';homeCur=cur}}else if(!(S.pages.length<=1&&!S.pages[0].title&&S.pages[0].blocks.length<=1)){homeOn=true;homeMode='home';homeCur=cur}

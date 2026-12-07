@@ -105,8 +105,9 @@ try:
         ok(d.value.suggested_filename.endswith(".json") and any(p["id"] == "phone1" for p in exported["pages"]), "Export gives a backup file the laptop can import")
 
         # sync both ways
-        pg.evaluate("""()=>{const st=S;st.pages.push({id:'shared',title:'New title from phone',parent:null,tags:[],mt:9,blocks:[{id:'s',t:'p',h:'new'}]});save(1);localStorage.setItem('nt.gh',JSON.stringify({repo:'me/notes',token:'tok'}))}""")
+        pg.evaluate("""async()=>{const st=S;st.pages.push({id:'shared',title:'New title from phone',parent:null,tags:[],mt:9,blocks:[{id:'s',t:'p',h:'new'}]});await save(1);localStorage.setItem('nt.gh',JSON.stringify({repo:'me/notes',token:'tok'}))}""")
         pg.wait_for_timeout(600)
+        pg.wait_for_function("fetch('/api/rev').then(r=>r.json()).then(d=>d.sync.status!=='syncing')", polling=200, timeout=15000)
         r = pg.evaluate("fetch('/api/sync/now',{method:'POST'}).then(r=>r.json())")
         ok(r["status"] == "synced", "sync finishes: %s" % r)
         remote = json.loads(FAKE["content"])
@@ -120,6 +121,7 @@ try:
         pg.evaluate("fetch('/api/sync/now',{method:'POST'}).then(r=>r.json())")
         ok(FAKE["puts"] == puts, "a second sync with nothing new uploads nothing")
         FAKE["content"] = "{}"
+        pg.wait_for_function("fetch('/api/rev').then(r=>r.json()).then(d=>d.sync.status!=='syncing')", polling=200, timeout=15000)
         bad = pg.evaluate("localStorage.setItem('nt.gh',JSON.stringify({repo:'me/missing',token:'tok'}));fetch('/api/sync/now',{method:'POST'}).then(r=>r.json())")
         ok(bad["status"] == "error", "a wrong repository gives a clear error: %s" % bad["msg"])
         pg.evaluate("localStorage.setItem('nt.gh',JSON.stringify({repo:'me/notes',token:'tok'}))")

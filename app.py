@@ -301,7 +301,7 @@ def sync_now():
                 git("checkout", "-f", "-B", "main", "origin/main")
             for attempt in range(3):
                 with _state_lock:
-                    git("add", *[f for f in (".gitignore", "pages.json") if (DATA_DIR / f).exists()])
+                    git("add", *[f for f in (".gitignore", "pages.json", "images") if (DATA_DIR / f).exists()])
                     if git("diff", "--cached", "--quiet")[0] != 0:
                         git("commit", "-m", "notes " + time.strftime("%Y-%m-%d %H:%M:%S"))
                     if has_remote and git("merge-base", "--is-ancestor", "origin/main", "HEAD")[0] != 0:
@@ -656,25 +656,38 @@ def system_notify(title, body):
         pass
 
 
+def _timer_tick(notify=None):
+    """Fire alarms that are due. Only notify when the window is closed (no poll for a while); an open window chimes itself."""
+    now = time.time() * 1000
+    due = [a for a in TIMER["alarms"] if a["at"] <= now]
+    if not due:
+        return None
+    TIMER["alarms"] = [a for a in TIMER["alarms"] if a["at"] > now]
+    if time.time() - TIMER["seen"] > 12:
+        a = due[-1]
+        (notify or system_notify)(a.get("title") or "Notera focus timer", a.get("msg") or "Time is up")
+        return a
+    return None
+
+
 def _timer_loop():
     while True:
         time.sleep(2)
-        now = time.time() * 1000
-        due = [a for a in TIMER["alarms"] if a["at"] <= now]
-        if not due:
-            continue
-        TIMER["alarms"] = [a for a in TIMER["alarms"] if a["at"] > now]
-        if time.time() - TIMER["seen"] > 12:  # the window is closed: it cannot chime, so the app does
-            a = due[-1]
-            system_notify("Notera focus timer", a.get("msg") or "Time is up")
+        try:
+            _timer_tick()
+        except Exception:
+            pass
 
 
 @app.route("/api/timer", methods=["POST"])
 def set_timer():
     body = request.get_json(force=True, silent=True) or {}
     alarms = body.get("alarms") or []
-    TIMER["alarms"] = [{"at": float(a["at"]), "msg": str(a.get("msg", ""))[:200]} for a in alarms if isinstance(a, dict) and isinstance(a.get("at"), (int, float))][:40]
-    return jsonify({"ok": True, "count": len(TIMER["alarms"])})
+    group = str(body.get("group") or "focus")[:20]  # focus timer and calendar reminders keep separate lists
+    new = [{"at": float(a["at"]), "msg": str(a.get("msg", ""))[:200], "title": str(a.get("title", ""))[:80], "g": group}
+           for a in alarms if isinstance(a, dict) and isinstance(a.get("at"), (int, float))][:60]
+    TIMER["alarms"] = [a for a in TIMER["alarms"] if a.get("g", "focus") != group] + new
+    return jsonify({"ok": True, "count": len(new)})
 
 
 @app.route("/api/state/patch", methods=["POST"])
@@ -1236,6 +1249,48 @@ def _safe_name(name, used):
     return cand
 
 
+IMG_DIR = DATA_DIR / "images"
+IMG_TYPES = {"image/jpeg": ".jpg", "image/png": ".png", "image/gif": ".gif", "image/webp": ".webp"}
+
+
+def _img_path(src):
+    """The file behind an /img/<name> link, if it exists."""
+    m = re.match(r"^/img/([0-9a-f]{20}\.(?:jpg|png|gif|webp))$", src or "")
+    if not m:
+        return None
+    f = IMG_DIR / m.group(1)
+    return f if f.is_file() else None
+
+
+@app.post("/api/img")
+def img_upload():
+    """Images are stored as their own files (named by content hash), so the notebook file stays small."""
+    ext = IMG_TYPES.get((request.content_type or "").split(";")[0].strip())
+    data = request.get_data(cache=False)
+    if not ext or not data:
+        return jsonify({"error": "send an image body (jpeg, png, gif or webp)"}), 400
+    if len(data) > 15 * 1024 * 1024:
+        return jsonify({"error": "image too large"}), 413
+    name = hashlib.sha1(data).hexdigest()[:20] + ext
+    IMG_DIR.mkdir(parents=True, exist_ok=True)
+    f = IMG_DIR / name
+    if not f.exists():
+        tmp = f.with_suffix(".tmp")
+        tmp.write_bytes(data)
+        os.replace(tmp, f)
+    return jsonify({"url": "/img/" + name})
+
+
+@app.get("/img/<name>")
+def img_get(name):
+    f = _img_path("/img/" + name)
+    if not f:
+        return "not found", 404
+    r = send_from_directory(IMG_DIR, f.name)
+    r.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+    return r
+
+
 def block_md(b, assets):
     t, h = b.get("t"), b.get("h") or ""
     inline = lambda x: html_to_md(x).replace("\n\n", "\n")
@@ -1271,6 +1326,11 @@ def block_md(b, assets):
         return "\n".join(["| " + " | ".join(rows[0]) + " |", "|" + " --- |" * w] + ["| " + " | ".join(r) + " |" for r in rows[1:]])
     if t == "image" and b.get("src"):
         src = b["src"]
+        f = _img_path(src)
+        if f:
+            name = "image-%d%s" % (len(assets) + 1, f.suffix)
+            assets[name] = f.read_bytes()
+            return "![%s](assets/%s)" % (b.get("alt", ""), name)
         m = re.match(r"data:image/(\w+);base64,(.*)", src, re.S)
         if m:
             name = "image-%d.%s" % (len(assets) + 1, "jpg" if m.group(1) == "jpeg" else m.group(1))

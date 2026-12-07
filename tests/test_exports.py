@@ -99,6 +99,32 @@ ok(c.post("/api/state/patch", json={"_rev": "stale", "pages": [], "order": ["a"]
 ok(c.post("/api/state/patch", json={"_rev": r2["rev"], "pages": [], "order": []}).status_code == 400, "a patch can never empty the notebook")
 # focus timer alarms
 ok(c.post("/api/timer", json={"alarms": [{"at": 1e15, "msg": "Session 1 done"}]}).get_json()["count"] == 1 and app.TIMER["alarms"][0]["msg"] == "Session 1 done", "the app stores upcoming timer alarms")
+# closed window: a due alarm becomes a system notification; an open window is left to chime itself
+import time as _t
+got = []
+app.TIMER["alarms"] = [{"at": _t.time() * 1000 - 5, "msg": "Session 1 done. Break for 10 minutes.", "g": "focus"}]
+app.TIMER["seen"] = _t.time() - 60
+app._timer_tick(lambda t, b: got.append(b))
+ok(got == ["Session 1 done. Break for 10 minutes."] and not app.TIMER["alarms"], "with the window closed, the app shows the timer notification")
+got.clear(); app.TIMER["alarms"] = [{"at": _t.time() * 1000 - 5, "msg": "x", "g": "focus"}]; app.TIMER["seen"] = _t.time()
+app._timer_tick(lambda t, b: got.append(b))
+ok(got == [], "with the window open, the app stays quiet (the window chimes)")
+c.post("/api/timer", json={"group": "cal", "alarms": [{"at": 1e15, "msg": "Mock in 10 min"}]})
+c.post("/api/timer", json={"group": "focus", "alarms": []})
+ok([a["msg"] for a in app.TIMER["alarms"]] == ["Mock in 10 min"], "calendar reminders and the focus timer keep separate alarm lists")
+# images are stored as their own files and still end up in the Markdown export
+import base64 as _b64, io as _io, zipfile as _zf
+png = _b64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==")
+r = c.post("/api/img", data=png, content_type="image/png")
+url = r.get_json().get("url", "")
+ok(r.status_code == 200 and url.startswith("/img/") and c.get(url).data == png, "an image is saved as its own file and served back")
+ok(c.post("/api/img", data=b"x", content_type="text/plain").status_code == 400 and c.get("/img/../pages.json").status_code == 404, "the image endpoint only takes and serves images")
+st = c.get("/api/state").get_json()
+st["pages"].append({"id": "imgpage1", "title": "Pic", "parent": None, "tags": [], "blocks": [{"id": "b1", "t": "image", "src": url}]})
+c.post("/api/state", json=st)
+r = c.get("/api/export/page/imgpage1")
+z = _zf.ZipFile(_io.BytesIO(r.data))
+ok(any(n.endswith(".png") and z.read(n) == png for n in z.namelist()), "a page with a stored image exports as a zip that contains the image")
 # Python code blocks still run
 rr = c.post("/api/run", json={"code": "print(sum(range(10)))"}).get_json()
 ok("45" in (rr.get("out") or rr.get("output") or str(rr)), "Python code blocks run: %s" % str(rr)[:80])

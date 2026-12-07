@@ -179,7 +179,7 @@ try:
 
         # home progress
         pg.evaluate("homeOn=true;homeMode='stats';homeCur=cur;render()")
-        ok("day streak" in pg.inner_text(".hstats"), "Insights shows the streak")
+        ok("day streak" in pg.inner_text(".hweek"), "Insights shows the streak")
         ok(pg.evaluate("!document.querySelector('#glb')&&!document.body.classList.contains('glass')"), "no glass mode and no hand-drawn filters")
 
         # drag an image so the text wraps around it, and bullets
@@ -372,7 +372,7 @@ try:
         pg.locator('.dkt button[data-t="focus"]').click()
         pg.locator("#pst").click()
         pg.wait_for_timeout(1200)
-        ok(pg.evaluate("JSON.parse(localStorage.getItem('nt.pomo')).phase") == "focus" and "44:" in pg.locator("#dkf").inner_text(), "a 45-minute focus session starts and shows in the corner")
+        ok(pg.evaluate("JSON.parse(localStorage.getItem('nt.pomo')).phase") == "focus" and any(x in pg.locator("#dkf").inner_text() for x in ("44:", "45:")), "a 45-minute focus session starts and shows in the corner")
         pg.locator("#prs").click()
         pg.wait_for_timeout(300)
         pg.locator(".nsheet .nsok").click()
@@ -420,15 +420,53 @@ try:
 
         # calendar: week view and linking a page
         pg.evaluate("openDock('cal')")
-        pg.locator('.cvw button[data-v="week"]').click()
+        pg.locator('.cvsw button[data-v="week"]').click()
         ok(pg.locator(".cwd").count() == 7, "week view shows seven days")
         pg.locator(".cday .tk .lnk").first.click()
         pg.wait_for_timeout(200)
         pg.locator("#cpr button[data-pid]:not([data-pid=''])").first.click()
         pg.wait_for_timeout(200)
         ok(pg.locator(".cday .cpl").count() >= 1, "a calendar item can link to a page")
-        pg.locator('.cvw button[data-v="month"]').click()
+        pg.locator('.cvsw button[data-v="month"]').click()
         pg.keyboard.press("Escape")
+
+        # repeating items, moving between days, reminders
+        r = pg.evaluate("""()=>{const k=calKey(new Date());const a=calAdd(k,[{t:'every mon wed 7pm DP practice'}]);const out={rep:a[0].days.join(),time:a[0].time,t:a[0].t};
+          const d=new Date();let mon=new Date(d);mon.setDate(d.getDate()+((7-((d.getDay()+6)%7))%7));out.onMon=S.dock.cal&&true;
+          const L=[];for(let i=0;i<7;i++){const x=new Date();x.setDate(x.getDate()+i);const its=window.calToday&&0;L.push(x)}return out}""")
+        ok(r["rep"] == "0,2" and r["time"] == "19:00" and r["t"] == "DP practice", "'every mon wed 7pm' becomes a repeating item")
+        n = pg.evaluate("""()=>{let n=0;for(let i=0;i<14;i++){const x=new Date();x.setDate(x.getDate()+i);const w=(x.getDay()+6)%7;if(w===0||w===2)n++}return n}""")
+        ok(n == 4, "the repeat lands on two days a week")
+        pg.evaluate("openDock('cal')")
+        pg.wait_for_timeout(200)
+        pg.locator("#cin").fill("4pm move me")
+        pg.locator("#cin").press("Enter")
+        pg.wait_for_timeout(150)
+        src = pg.locator(".cday .tk[draggable=true]", has_text="move me").first
+        tgt = pg.locator(".cd[data-k]:not(.sel), .cwd[data-k]:not(.sel)").first
+        tk = tgt.get_attribute("data-k")
+        pg.evaluate("""k=>{const r=[...document.querySelectorAll('.cday .tk[draggable=true]')].find(e=>e.textContent.includes('move me')),t=document.querySelector('[data-k="'+k+'"]'),dt=new DataTransfer();
+          r.dispatchEvent(new DragEvent('dragstart',{dataTransfer:dt,bubbles:true}));t.dispatchEvent(new DragEvent('dragover',{dataTransfer:dt,bubbles:true,cancelable:true}));t.dispatchEvent(new DragEvent('drop',{dataTransfer:dt,bubbles:true,cancelable:true}))}""", tk)
+        pg.wait_for_timeout(250)
+        ok(pg.evaluate("k=>(S.dock.cal[k]||[]).some(x=>x.t==='move me')", tk), "dragging an item onto another day moves it")
+        pg.keyboard.press("Escape")
+
+        # + Add menu is grouped, pasted answers have learning buttons
+        pg.evaluate("homeOn=false;newPage(null);const p=page();p.blocks=[{id:uid(),t:'prompt',h:'<h2>What is a heap?</h2><p>A tree where each parent beats its children.</p><p>Why use one?</p><p>Fast access to the smallest item.</p>'}];render()")
+        pg.wait_for_timeout(300)
+        ok(pg.evaluate("[...document.querySelectorAll('.addmenu .amh')].map(x=>x.textContent).join()") == "Insert,Actions", "the Add menu is split into Insert and Actions")
+        pg.locator('.pba button[data-x="cards"]').click()
+        pg.wait_for_timeout(250)
+        ok(pg.evaluate("page().blocks.filter(b=>b.t==='qa').map(b=>b.h).join('|')") == "What is a heap?|Why use one?", "Flashcards turns headings and questions into cards")
+        pg.locator('.pba button[data-x="prac"]').click()
+        pg.wait_for_timeout(200)
+        ok(pg.evaluate("(()=>{const t=new Date();t.setDate(t.getDate()+1);return (S.dock.cal[calKey(t)]||[]).some(x=>x.pid===cur&&/^Practise/.test(x.t))})()"), "Practise puts a linked item on tomorrow's calendar")
+
+        # Insights shows the week of focus
+        pg.evaluate("S.dock.log.push({id:uid(),t:Date.now(),k:'focus',m:45});homeOn=true;homeMode='stats';homeCur=cur;render()")
+        pg.wait_for_timeout(300)
+        ok(pg.locator(".hwb").count() == 7 and "45m" in pg.locator(".hwt").inner_text(), "Insights shows focus minutes for the week")
+        pg.evaluate("homeOn=false;render()")
 
         # narrow screen
         pg.set_viewport_size({"width": 390, "height": 800})

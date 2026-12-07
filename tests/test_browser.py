@@ -464,6 +464,12 @@ try:
         ok("jfKfPfyJRdk" in (pg.locator("#mhost iframe").get_attribute("src") or "") and pg.locator("#dkm.mon").count() == 1, "a pasted link starts playing and the corner shows it")
         pg.locator("#mtg").click()
         ok(pg.locator("#mhost iframe").count() == 0, "the music switch turns it off")
+        ok(pg.locator("[data-up]").count() == 4, "each interaction sound can be replaced with your own")
+        pg.evaluate("localStorage.setItem('nt.sndc',JSON.stringify({click:{name:'my-click.wav',src:'data:audio/wav;base64,'}}))")
+        pg.locator("#mtg").click(); pg.locator("#mtg").click()
+        ok("my-click.wav" in pg.locator(".msnds").inner_text() and pg.locator("[data-reset]").count() == 1, "a replaced sound shows its name and can be reset")
+        pg.locator("[data-reset]").click()
+        ok(pg.evaluate("localStorage.getItem('nt.sndc')") == "{}", "Reset brings back the built-in sound")
         pg.locator("#msnd").click()
         pg.keyboard.press("Escape")
 

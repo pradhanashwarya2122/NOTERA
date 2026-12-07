@@ -196,6 +196,7 @@ hr{border:0;border-top:1px solid var(--ln);margin:18px 0;width:100%}
 .mrow{display:flex;align-items:center;gap:12px;justify-content:space-between}.mrow b{display:block;font:600 14px var(--ui)}.mrow i{display:block;font-style:normal;font-size:12px;line-height:1.4;margin-top:2px;color:var(--mut)}
 .tgl{flex:none;width:44px;height:26px;border-radius:13px;background:var(--veil2);position:relative;transition:background .2s}.tgl span{position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .25s cubic-bezier(.32,.72,0,1)}.tgl.on{background:#34c759}.tgl.on span{transform:translateX(18px)}
 .mpre{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.mpre .b{border-radius:999px;font-size:12.5px;padding:0 12px;min-height:30px}.mpre .b.on{background:var(--acc,var(--blue));color:#fff;border-color:transparent}
+.msnds{margin-top:12px;display:grid;gap:6px}.mskr{display:flex;align-items:center;gap:6px;font-size:13px}.mskr span{width:74px}.mskr em{flex:1;font-style:normal;font-size:12px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mskr .b{min-height:26px;padding:0 9px;border-radius:999px;font-size:12px}
 .mvol{margin-top:10px;font-size:12.5px;color:var(--mut)}.mvol input{flex:1;accent-color:var(--acc,var(--blue))}
 #dock>button.mon{background:var(--acc,var(--blue));color:#fff;border-color:transparent}
 .meq{display:inline-flex;gap:2px;align-items:flex-end;height:13px}.meq i{width:3px;background:currentColor;border-radius:2px;animation:meq 1s ease-in-out infinite}.meq i:nth-child(2){animation-delay:-.35s}.meq i:nth-child(3){animation-delay:-.7s}
@@ -3483,10 +3484,15 @@ function drawAcc(){const a=$('#acc');if(!a.classList.contains('show'))return;con
 
 /* tactile sounds: tiny synthesized clicks (no files), off unless turned on in the dock's Music tab */
 const sndOn=()=>{try{return localStorage.getItem('nt.snd')==='1'}catch(e){return false}};const setSnd=v=>{try{localStorage.setItem('nt.snd',v?'1':'0')}catch(e){}};
-let actx=null;function tap(kind){if(!sndOn())return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const t=actx.currentTime,o=actx.createOscillator(),g=actx.createGain(),f=actx.createBiquadFilter();
+const SKINDS=[['click','Click'],['done','Tick off'],['del','Delete'],['on','Switch on']];
+const sndVol=()=>{try{const v=localStorage.getItem('nt.sndvol');return v===null?70:+v}catch(e){return 70}};
+const sndCustom=()=>{try{return JSON.parse(localStorage.getItem('nt.sndc')||'{}')}catch(e){return{}}};
+const sndBuf={};function setSndCustom(k,v){const c=sndCustom();if(v)c[k]=v;else delete c[k];delete sndBuf[k];try{localStorage.setItem('nt.sndc',JSON.stringify(c));return true}catch(e){note('That sound is too big to keep. Try a shorter clip.');return false}}
+async function playCustom(k,src,vol){actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(!sndBuf[k]){const ab=await (await fetch(src)).arrayBuffer();sndBuf[k]=await actx.decodeAudioData(ab)}const n=actx.createBufferSource(),g=actx.createGain();n.buffer=sndBuf[k];g.gain.value=vol;n.connect(g);g.connect(actx.destination);n.start()}
+let actx=null;function tap(kind,force){if(!sndOn()&&!force)return;const vol=sndVol()/100;if(!vol)return;const cu=sndCustom()[kind==='off'?'done':kind];if(cu){playCustom(kind==='off'?'done':kind,cu.src,vol).catch(()=>{});return}try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const t=actx.currentTime,o=actx.createOscillator(),g=actx.createGain(),f=actx.createBiquadFilter();
  const P={click:[1800,900,.035,.05],done:[660,1320,.12,.07],del:[420,180,.09,.06],on:[880,1760,.08,.06],off:[700,350,.08,.05]}[kind]||[1800,900,.035,.05];
  o.type=kind==='click'?'triangle':'sine';o.frequency.setValueAtTime(P[0],t);o.frequency.exponentialRampToValueAtTime(P[1],t+P[2]);f.type='lowpass';f.frequency.value=4000;
- g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(P[3],t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+P[2]);o.connect(f);f.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+P[2]+.02)}catch(e){}}
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(P[3]*vol*1.4,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+P[2]);o.connect(f);f.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+P[2]+.02)}catch(e){}}
 window.tap=tap;
 document.addEventListener('pointerdown',e=>{if(!sndOn()||e.button)return;const b=e.target.closest&&e.target.closest('button,[role=button],.pg,.cd,.cwd,input[type=checkbox],select');if(!b)return;
  const d=b.matches('.cb,.tkc,input[type=checkbox]')?(b.closest('.done')||b.checked?'off':'done'):b.matches('[data-rm],.danger,[data-k="del"]')?'del':'click';tap(d)},true);
@@ -3587,25 +3593,34 @@ window.calToday=()=>dayItems(dk(new Date()));
 window.openDock=t=>{tab=t;draw();panel.classList.add('show')};
 /* music: any YouTube link (video, live stream or playlist) plays in a hidden player that survives page changes. Settings stay on this device */
 const MU={get:()=>{try{return JSON.parse(localStorage.getItem('nt.music')||'{}')}catch(e){return{}}},set:o=>{try{localStorage.setItem('nt.music',JSON.stringify(Object.assign(MU.get(),o)))}catch(e){}}};
-const LOFI=[['Lofi beats to study to','https://www.youtube.com/watch?v=jfKfPfyJRdk'],['Synthwave radio','https://www.youtube.com/watch?v=4xDzrJKXOOY'],['Jazz lofi','https://www.youtube.com/watch?v=HuFYqnbVbzY'],['Rain and piano','https://www.youtube.com/watch?v=lE6RYpe9IT0']];
+const LOFI=[['Lofi hip hop radio','https://www.youtube.com/watch?v=7NOSDKb0HlU'],['Chillhop radio','https://www.youtube.com/watch?v=5yx6BWlEVcY'],['1 AM study session','https://www.youtube.com/watch?v=lTRiuFIWV54'],['Synthwave radio','https://www.youtube.com/watch?v=4xDzrJKXOOY'],['Relaxing jazz','https://www.youtube.com/watch?v=Dx5qFachd3A'],['Rain and piano','https://www.youtube.com/watch?v=lE6RYpe9IT0']];
 function ytParse(u){u=(u||'').trim();let m;const list=(u.match(/[?&]list=([\w-]+)/)||[])[1];
  if((m=u.match(/(?:youtu\.be\/|[?&]v=|\/(?:embed|live|shorts)\/)([\w-]{11})/)))return{v:m[1],list};if(list)return{list};if(/^[\w-]{11}$/.test(u))return{v:u};return null}
 let mPlaying=false;const mHost=document.createElement('div');mHost.id='mhost';document.body.append(mHost);
 function mCmd(func,args){const f=mHost.querySelector('iframe');if(f)f.contentWindow.postMessage(JSON.stringify({event:'command',func,args:args||[]}),'*')}
 function mPlay(url){const y=ytParse(url);if(!y){toast('That does not look like a YouTube link');return false}const vol=MU.get().vol??60;
- const src='https://www.youtube-nocookie.com/embed/'+(y.v||'videoseries')+'?autoplay=1&enablejsapi=1&loop=1&playsinline=1&controls=0'+(y.list?'&list='+y.list:y.v?'&playlist='+y.v:'');
+ const src='https://www.youtube-nocookie.com/embed/'+(y.v||'videoseries')+'?autoplay=1&enablejsapi=1&playsinline=1&controls=0&origin='+encodeURIComponent(location.origin)+(y.list?'&list='+y.list:'');
  mHost.innerHTML='<iframe src="'+src+'" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin" title="Music player"></iframe>';
- mHost.querySelector('iframe').onload=()=>{setTimeout(()=>{mCmd('setVolume',[vol]);mCmd('playVideo')},600)};mPlaying=true;MU.set({url});mBadge();return true}
+ mHost.querySelector('iframe').onload=()=>{const f=mHost.querySelector('iframe');const hi=()=>{try{f.contentWindow.postMessage(JSON.stringify({event:'listening',id:1,channel:'widget'}),'*')}catch(e){}};hi();setTimeout(hi,500);setTimeout(()=>{mCmd('setVolume',[vol]);mCmd('playVideo')},600)};mPlaying=true;MU.set({url});mBadge();return true}
+/* the player reports back: restart a finished video (loop), and say so when a link cannot be played */
+window.addEventListener('message',e=>{if(!/youtube(-nocookie)?\.com$/.test(new URL(e.origin).hostname))return;let d;try{d=JSON.parse(e.data)}catch(x){return}
+ if(d.event==='onError'||(d.event==='infoDelivery'&&d.info&&d.info.playerState===undefined&&d.info.videoData&&d.info.videoData.errorCode)){{const m=MU.get();MU.set({mine:(m.mine||[]).filter(x=>x[1]!==m.url)})}mStop();toast('YouTube will not play that one here (it may be private, ended, or blocked from other sites). Try another link.');const B=document.querySelector('#dkp .dkb');if(B&&MU.get())try{drawMusic(B)}catch(x){}return}
+ const st=d.event==='onStateChange'?d.info:d.info&&d.info.playerState;if(st===0){mCmd('seekTo',[0,true]);mCmd('playVideo')}});
 function mStop(){mHost.innerHTML='';mPlaying=false;mBadge()}
 function mBadge(){const b=$('#dkm');if(!b)return;b.classList.toggle('mon',mPlaying);b.innerHTML=mPlaying?'<span class="meq"><i></i><i></i><i></i></span>':'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>'}
 function drawMusic(B){const m=MU.get(),cur=m.url||'';
- B.innerHTML='<div class="msec"><div class="mrow"><div><b>Tactile sounds</b><i>Soft clicks when you press buttons and tick things off</i></div><button class="tgl'+(sndOn()?' on':'')+'" id="msnd" role="switch" aria-checked="'+sndOn()+'"><span></span></button></div></div>'
+ B.innerHTML='<div class="msec"><div class="mrow"><div><b>Tactile sounds</b><i>Soft clicks when you press buttons and tick things off</i></div><button class="tgl'+(sndOn()?' on':'')+'" id="msnd" role="switch" aria-checked="'+sndOn()+'"><span></span></button></div>'
+ +(sndOn()?'<div class="msnds">'+SKINDS.map(([k,n])=>{const c=sndCustom()[k];return'<div class="mskr"><span>'+n+'</span><em>'+(c?esc(c.name):'Built-in')+'</em><button class="b" data-try="'+k+'" title="Play it">\u25b6</button><button class="b" data-up="'+k+'">'+(c?'Replace':'Use my own')+'</button>'+(c?'<button class="b" data-reset="'+k+'" title="Back to the built-in sound">Reset</button>':'')+'</div>'}).join('')+'<div class="mrow mvol"><span>Sound volume</span><input type="range" id="msvol" min="0" max="100" value="'+sndVol()+'"></div><input type="file" id="msfile" accept="audio/*" hidden></div>':'')+'</div>'
  +'<div class="msec"><div class="mrow"><div><b>Music</b><i>'+(mPlaying?'Playing'+(m.name?': '+esc(m.name):''):'Off')+'</i></div><button class="tgl'+(mPlaying?' on':'')+'" id="mtg" role="switch" aria-checked="'+mPlaying+'"><span></span></button></div>'
  +'<div class="mpre">'+LOFI.map(([n,u])=>'<button class="b'+(mPlaying&&cur===u?' on':'')+'" data-u="'+u+'" data-n="'+esc(n)+'">'+esc(n)+'</button>').join('')+(m.mine||[]).map(([n,u])=>'<button class="b'+(mPlaying&&cur===u?' on':'')+'" data-u="'+esc(u)+'" data-n="'+esc(n)+'" data-mine="1">'+esc(n)+'</button>').join('')+'</div>'
  +'<div class="tkadd"><input id="murl" placeholder="Paste any YouTube link (video, live or playlist)"></div>'
  +'<div class="mrow mvol"><span>Volume</span><input type="range" id="mvol" min="0" max="100" value="'+(m.vol??60)+'"></div>'
  +(mPlaying?'<div class="pbtns"><button class="b" id="mpa">Pause</button><button class="b" id="mre">Resume</button></div>':'')+'</div>';
  $('#msnd').onclick=()=>{setSnd(!sndOn());drawMusic(B);if(sndOn())tap('on')};
+ B.querySelectorAll('[data-try]').forEach(b=>b.onclick=e=>{e.stopPropagation();tap(b.dataset.try,true)});
+ B.querySelectorAll('[data-reset]').forEach(b=>b.onclick=()=>{setSndCustom(b.dataset.reset,null);drawMusic(B)});
+ B.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{const fi=$('#msfile');fi.onchange=()=>{const f=fi.files[0];fi.value='';if(!f)return;if(f.size>600*1024){note('Please pick a short sound under 600 KB. Clicks work best when they are well under a second long.');return}const r=new FileReader();r.onload=()=>{if(setSndCustom(b.dataset.up,{name:f.name.slice(0,40),src:r.result})){drawMusic(B);tap(b.dataset.up,true)}};r.readAsDataURL(f)};fi.click()});
+ {const sv=$('#msvol');if(sv)sv.oninput=()=>{try{localStorage.setItem('nt.sndvol',sv.value)}catch(e){}};if(sv)sv.onchange=()=>tap('click',true)}
  $('#mtg').onclick=()=>{if(mPlaying)mStop();else mPlay(m.url||LOFI[0][1]);drawMusic(B)};
  B.querySelectorAll('.mpre button').forEach(b=>{b.onclick=()=>{if(mPlay(b.dataset.u)){MU.set({name:b.dataset.n});drawMusic(B)}};if(b.dataset.mine)b.oncontextmenu=e=>{e.preventDefault();MU.set({mine:(MU.get().mine||[]).filter(x=>x[1]!==b.dataset.u)});drawMusic(B);toast('Removed from your list')}});
  const go=()=>{const u=$('#murl').value.trim();if(!u)return;if(mPlay(u)){const mine=(MU.get().mine||[]).filter(x=>x[1]!==u);if(!LOFI.some(x=>x[1]===u))mine.unshift(['My link '+(mine.length+1),u]);MU.set({mine:mine.slice(0,6),name:'your link'});drawMusic(B)}};

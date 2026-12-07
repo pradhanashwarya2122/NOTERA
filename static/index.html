@@ -300,6 +300,8 @@ body.wide #ed{max-width:3000px;padding-left:clamp(32px,5vw,96px);padding-right:c
 .flash{animation:ntFlash 1.4s ease-out;border-radius:6px}
 /* outline */
 #olb{position:fixed;top:12px;right:54px;z-index:14;width:30px;height:30px;border-radius:var(--rs);color:var(--mut);display:flex;align-items:center;justify-content:center;opacity:.55;transition:opacity .15s,background-color .15s,color .15s}
+#urb{position:fixed;top:12px;right:126px;z-index:14;display:flex;gap:2px}#urb button{width:30px;height:30px;border-radius:var(--rs);color:var(--mut);display:flex;align-items:center;justify-content:center;opacity:.55;transition:opacity .15s,background-color .15s}#urb button:hover{opacity:1;background:var(--veil2);color:var(--tx)}#urb button:disabled{opacity:.2;pointer-events:none}
+body.solo #urb{display:none}@media(max-width:760px){#urb{display:none}}
 #olb:hover,body.outl #olb{opacity:1;background:var(--veil2);color:var(--tx)}
 #outl{position:fixed;top:52px;right:14px;width:224px;max-height:calc(100vh - 76px);overflow:auto;z-index:13;padding:6px 4px 10px 12px;border-left:1px solid var(--ln);opacity:0;visibility:hidden;transform:translateX(14px);transition:opacity .25s ease,transform .35s var(--ease),visibility .25s}
 body.outl #outl{opacity:1;visibility:visible;transform:none}
@@ -1423,6 +1425,7 @@ mark{background:color-mix(in srgb,var(--y) 28%,transparent);color:inherit;border
 <button id="sctoggle" title="Show sidebar (Ctrl+\)"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
 <div id="main"><div id="ed"></div></div>
 <button id="lay"></button>
+<div id="urb"><button id="ubt" title="Undo (Ctrl+Z)" aria-label="Undo"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 010 10h-3"/></svg></button><button id="rbt" title="Redo (Ctrl+Y or Ctrl+Shift+Z)" aria-label="Redo"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H9a5 5 0 000 10h3"/></svg></button></div>
 <button id="aib2" title="Ask AI about this note (Alt+A)"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M18 15l.8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8z"/></svg></button>
 <button id="olb" title="Page outline (Alt+O)"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 6h16M8 12h12M12 18h8"/></svg></button>
 <aside id="outl"><div class="oh"><span>On this page</span><span class="ob"><button id="ofold" title="Collapse all sections"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9l5 5 5-5M7 4l5 5 5-5" transform="translate(0 4)"/></svg></button><button id="ounfold" title="Expand all sections"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 15l5-5 5 5M7 20l5-5 5 5" transform="translate(0 -4)"/></svg></button></span></div><div id="olist"></div></aside>
@@ -2045,17 +2048,26 @@ $('#fi').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)re
  toast([n&&n+' added',rep&&rep+' replaced',sk&&sk+' skipped',bad&&bad+' unreadable'].filter(Boolean).join(', ')+'. Undo with Ctrl+Z','Undo',()=>undo())};
 $('#np').onclick=e=>startNewPage(e);
 $('#q').oninput=e=>{q=e.target.value.trim().toLowerCase();renderSide()};
-document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='s'){e.preventDefault();masterSave()}});
+/* Ctrl+S saves now (Ctrl+Shift+S also writes a full backup). Ctrl+Z / Ctrl+Y / Ctrl+Shift+Z use the app's own history everywhere in your notes,
+   so undo works the same in text, titles, blocks and structure. Small fields outside notes (search, dock inputs) keep the browser's own undo */
+async function quickSave(){try{clearTimeout(typeT);flushTyping();document.activeElement&&document.activeElement.dispatchEvent(new Event('input',{bubbles:true}));await save(1);toast('Saved')}catch(e){toast('Could not save right now. Your changes are kept and will retry.')}}
+document.addEventListener('keydown',e=>{const mod=e.ctrlKey||e.metaKey;if(!mod||e.altKey)return;const k=e.code;
+ if(k==='KeyS'){e.preventDefault();e.stopImmediatePropagation();if(e.shiftKey)masterSave();else quickSave();return}
+ if(k!=='KeyZ'&&k!=='KeyY')return;const a=document.activeElement,inNotes=!a||a===document.body||!!(a.closest&&a.closest('#ed'))&&!(a.matches&&a.matches('.cpick input,.cvaddm input'));
+ const field=a&&/^(INPUT|SELECT)$/.test(a.tagName)&&!(a.closest&&a.closest('#ed'));if(field||!inNotes&&a&&(a.isContentEditable||/^(INPUT|TEXTAREA)$/.test(a.tagName)))return;
+ e.preventDefault();e.stopImmediatePropagation();undo(k==='KeyY'||e.shiftKey)},true);
+function urSync(){const u=$('#ubt'),r=$('#rbt');if(!u)return;u.disabled=!H.length&&!(lastSnap!==null&&JSON.stringify(S)!==lastSnap);r.disabled=!F.length}
+setTimeout(()=>{$('#ubt').onclick=()=>undo();$('#rbt').onclick=()=>undo(true);urSync();setInterval(urSync,1200)},0);
 document.addEventListener('mousedown',e=>{if(!e.target.closest('#sl'))hideSl()});
 addEventListener('beforeunload',()=>{navigator.sendBeacon&&dirty&&navigator.sendBeacon('/api/state',new Blob([JSON.stringify({...S,_rev:rev})],{type:'application/json'}))});
 /* one undo stack for everything: typing is grouped into a step after a short pause, structural edits are steps of their own */
 let lastSnap=null,typeT=0;
 function flushTyping(){const now=JSON.stringify(S);if(lastSnap!==null&&now!==lastSnap){H.push(lastSnap);if(H.length>80)H.shift();F.length=0}lastSnap=now}
 function snap(){flushTyping();H.push(lastSnap);if(H.length>80)H.shift();F.length=0}
-document.addEventListener('input',e=>{if(e.target.matches&&e.target.matches('.ce,textarea.cd,.mt')){if(lastSnap===null)lastSnap=JSON.stringify(S);clearTimeout(typeT);typeT=setTimeout(()=>(window.requestIdleCallback||setTimeout)(flushTyping,{timeout:800}),650)}},true);
-function undo(redo){clearTimeout(typeT);if(!redo)flushTyping();const from=redo?F:H,to=redo?H:F;if(!from.length)return toast('Nothing to '+(redo?'redo':'undo'));
+document.addEventListener('input',e=>{if(e.target.matches&&e.target.matches('.ce,textarea.cd,.mt')){if(!typeT||lastSnap===null)lastSnap=JSON.stringify(S);clearTimeout(typeT);typeT=setTimeout(()=>(window.requestIdleCallback||setTimeout)(()=>{typeT=0;flushTyping()},{timeout:800}),650)}},true);
+function undo(redo){clearTimeout(typeT);typeT=0;if(!redo)flushTyping();const from=redo?F:H,to=redo?H:F;if(!from.length)return toast('Nothing to '+(redo?'redo':'undo'));
  const ae=document.activeElement,fb=ae&&ae.closest&&ae.closest('#bl .blk'),fid=fb&&fb.dataset.id;
- to.push(JSON.stringify(S));S=JSON.parse(from.pop());if(!P(cur))cur=S.pages[0]?.id;save(1);lastSnap=JSON.stringify(S);render();toast(redo?'Redone':'Undone');
+ to.push(JSON.stringify(S));S=JSON.parse(from.pop());if(!P(cur))cur=S.pages[0]?.id;save(1);lastSnap=JSON.stringify(S);render();toast(redo?'Redone':'Undone');setTimeout(urSync,0);
  if(fid){const el=document.querySelector('#bl .blk[data-id="'+fid+'"] .ce,#bl .blk[data-id="'+fid+'"] textarea');if(el){el.focus();try{const r=document.createRange();r.selectNodeContents(el);r.collapse(false);const s=getSelection();s.removeAllRanges();s.addRange(r)}catch(x){}}}}
 function trashHtml(){const T=S.trash||[];return T.length?'<div class="sec" data-rec="1" style="cursor:pointer" title="Open recovery">Trash ('+T.length+')</div>'+T.map(t=>{const r=t.pages.find(p=>p.id===t.root),n=esc(r?.title||'Untitled');return'<div class="trw"><span title="'+n+'">'+n+(t.pages.length>1?' +'+(t.pages.length-1):'')+'</span><button data-r="'+t.id+'" title="Restore">↺</button><button data-x="'+t.id+'" title="Delete forever">×</button></div>'}).join(''):''}
 function movePg(id,to){if(!id||id===to)return;for(let x=to;x;x=P(x)?.parent)if(x===id)return toast('Cannot move a page into itself');snap();P(id).parent=to;if(to)P(to).open=true;save();renderSide()}
@@ -2612,7 +2624,6 @@ function cvAlign(a){const p=page(),bs=[...cvSel].map(cvBlock).filter(b=>b&&!b.cv
 document.addEventListener('keydown',e=>{const a=document.activeElement,editing=a&&(a.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName));
  if(e.key===' '&&!editing&&document.body.classList.contains('cvmode')){cvSpace=true;const bl=$('#bl');if(bl&&bl.classList)bl.classList.add('spc');if(a===document.body||(bl&&bl.contains(a)))e.preventDefault()}
  const mod=e.ctrlKey||e.metaKey;
- if(mod&&!editing&&!e.altKey&&(e.key==='z'||e.key==='Z'||e.key==='y')){e.preventDefault();undo(e.key==='y'||e.shiftKey);return}
  const p=page();if(!p||homeOn||p.mode!=='canvas'||editing)return;const bl=$('#bl');
  if(e.key==='Escape'){cvSel.clear();cvSyncSel(p);return}
  if(mod&&e.key==='0'){e.preventDefault();if(bl)cvFit(bl,p);return}

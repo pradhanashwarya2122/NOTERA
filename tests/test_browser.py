@@ -476,6 +476,29 @@ try:
         pg.locator("#msnd").click()
         pg.keyboard.press("Escape")
 
+        # Ctrl+Z / Ctrl+Y / Ctrl+S inside a note, and the Undo / Redo buttons
+        pg.evaluate("homeOn=false;newPage(null);page().title='Undo test';page().blocks=[{id:'ub1',t:'p',h:'hello'}];save();render()")
+        pg.wait_for_timeout(300)
+        el = pg.locator('#bl .blk[data-id="ub1"] .ce')
+        el.click(); pg.keyboard.press("End"); pg.keyboard.type(" world")
+        pg.wait_for_timeout(900)
+        ok(pg.evaluate("P(cur).blocks[0].h").endswith("world"), "typing is saved into the note")
+        pg.keyboard.press("Control+z"); pg.wait_for_timeout(300)
+        ok(pg.evaluate("P(cur).blocks[0].h") == "hello", "Ctrl+Z inside a note undoes the typing")
+        pg.keyboard.press("Control+y"); pg.wait_for_timeout(300)
+        ok(pg.evaluate("P(cur).blocks[0].h").endswith("world"), "Ctrl+Y redoes it")
+        pg.keyboard.press("Control+Shift+z"); pg.wait_for_timeout(300)
+        ok(pg.evaluate("P(cur).blocks[0].h").endswith("world"), "Ctrl+Shift+Z with nothing to redo leaves the note alone")
+        pg.locator("#ubt").click(); pg.wait_for_timeout(300)
+        ok(pg.evaluate("P(cur).blocks[0].h") == "hello", "the Undo button works")
+        pg.locator("#rbt").click(); pg.wait_for_timeout(300)
+        ok(pg.evaluate("P(cur).blocks[0].h").endswith("world"), "the Redo button works")
+        pg.locator('#bl .blk[data-id="ub1"] .ce').click(); pg.keyboard.type("!")
+        pg.keyboard.press("Control+s"); pg.wait_for_timeout(700)
+        ok("Saved" in pg.evaluate("[...document.querySelectorAll('.toast,#toast,[role=status]')].map(x=>x.textContent).join(' ')"), "Ctrl+S saves right away and says so")
+        srv_pages = json.loads(urllib.request.urlopen(URL + "/api/state").read())["pages"]
+        ok(any(b.get("h", "").endswith("world!") for p in srv_pages for b in p.get("blocks", [])), "after Ctrl+S the server has the latest text")
+
         # + Add menu is grouped, pasted answers have learning buttons
         pg.evaluate("homeOn=false;newPage(null);const p=page();p.blocks=[{id:uid(),t:'prompt',h:'<h2>What is a heap?</h2><p>A tree where each parent beats its children.</p><p>Why use one?</p><p>Fast access to the smallest item.</p>'}];render()")
         pg.wait_for_timeout(300)

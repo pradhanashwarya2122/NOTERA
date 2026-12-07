@@ -451,6 +451,22 @@ try:
         ok(pg.evaluate("k=>(S.dock.cal[k]||[]).some(x=>x.t==='move me')", tk), "dragging an item onto another day moves it")
         pg.keyboard.press("Escape")
 
+        # music and tactile sounds live in the corner
+        ok(pg.locator("#dkm").count() == 1, "the corner has a music button")
+        pg.locator("#dkm").click()
+        pg.wait_for_timeout(200)
+        pg.locator("#msnd").click()
+        ok(pg.evaluate("localStorage.getItem('nt.snd')") == "1", "tactile sounds can be switched on")
+        ok(pg.evaluate("[ytParse('https://youtu.be/jfKfPfyJRdk?si=x').v, ytParse('https://www.youtube.com/watch?v=abcdefghijk&list=PL123').list, ytParse('https://www.youtube.com/live/4xDzrJKXOOY').v, ytParse('hello')].join()") == "jfKfPfyJRdk,PL123,4xDzrJKXOOY,", "YouTube links of every shape are understood")
+        pg.locator("#murl").fill("https://youtu.be/jfKfPfyJRdk")
+        pg.locator("#murl").press("Enter")
+        pg.wait_for_timeout(300)
+        ok("jfKfPfyJRdk" in (pg.locator("#mhost iframe").get_attribute("src") or "") and pg.locator("#dkm.mon").count() == 1, "a pasted link starts playing and the corner shows it")
+        pg.locator("#mtg").click()
+        ok(pg.locator("#mhost iframe").count() == 0, "the music switch turns it off")
+        pg.locator("#msnd").click()
+        pg.keyboard.press("Escape")
+
         # + Add menu is grouped, pasted answers have learning buttons
         pg.evaluate("homeOn=false;newPage(null);const p=page();p.blocks=[{id:uid(),t:'prompt',h:'<h2>What is a heap?</h2><p>A tree where each parent beats its children.</p><p>Why use one?</p><p>Fast access to the smallest item.</p>'}];render()")
         pg.wait_for_timeout(300)

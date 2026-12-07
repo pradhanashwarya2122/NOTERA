@@ -191,6 +191,15 @@ hr{border:0;border-top:1px solid var(--ln);margin:18px 0;width:100%}
 .hwb i{display:block;width:100%;max-width:34px;border-radius:8px;background:color-mix(in srgb,var(--acc,var(--blue)) 38%,transparent);transition:height .5s cubic-bezier(.32,.72,0,1)}.hwb.td i{background:var(--acc,var(--blue))}.hwb span{font-size:11px;color:var(--mut)}
 .hwr{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:center}.hwr div{padding:14px;border-radius:14px;background:var(--veil2)}.hwr b{display:block;font:600 24px var(--ui);letter-spacing:-.01em}.hwr span{font-size:12px;color:var(--mut)}
 @media (max-width:760px){.hweek{grid-template-columns:1fr}}body.wall .hwb i{background:rgba(255,255,255,.28)}body.wall .hwb.td i{background:rgba(255,255,255,.92)}body.wall .hwb span,body.wall .hwk,body.wall .hws{color:rgba(255,255,255,.75)}
+#mhost{position:fixed;width:1px;height:1px;left:-10px;bottom:0;overflow:hidden;opacity:0;pointer-events:none}#mhost iframe{width:200px;height:120px;border:0}
+.msec{padding:6px 2px 12px;border-bottom:1px solid var(--line);margin-bottom:10px}.msec:last-child{border:0}
+.mrow{display:flex;align-items:center;gap:12px;justify-content:space-between}.mrow b{display:block;font:600 14px var(--ui)}.mrow i{display:block;font-style:normal;font-size:12px;line-height:1.4;margin-top:2px;color:var(--mut)}
+.tgl{flex:none;width:44px;height:26px;border-radius:13px;background:var(--veil2);position:relative;transition:background .2s}.tgl span{position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .25s cubic-bezier(.32,.72,0,1)}.tgl.on{background:#34c759}.tgl.on span{transform:translateX(18px)}
+.mpre{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.mpre .b{border-radius:999px;font-size:12.5px;padding:0 12px;min-height:30px}.mpre .b.on{background:var(--acc,var(--blue));color:#fff;border-color:transparent}
+.mvol{margin-top:10px;font-size:12.5px;color:var(--mut)}.mvol input{flex:1;accent-color:var(--acc,var(--blue))}
+#dock>button.mon{background:var(--acc,var(--blue));color:#fff;border-color:transparent}
+.meq{display:inline-flex;gap:2px;align-items:flex-end;height:13px}.meq i{width:3px;background:currentColor;border-radius:2px;animation:meq 1s ease-in-out infinite}.meq i:nth-child(2){animation-delay:-.35s}.meq i:nth-child(3){animation-delay:-.7s}
+@keyframes meq{0%,100%{height:4px}50%{height:13px}}@media (prefers-reduced-motion:reduce){.meq i{animation:none;height:9px}}
 .addmenu .b{justify-content:flex-start;width:100%;border:0!important;background:none;border-radius:10px!important;padding:7px 10px}
 .addmenu .b:hover,.addmenu .b:focus-visible{background:var(--veil2)}
 @media (max-width:560px){.addmenu{grid-template-columns:1fr;max-height:60vh;overflow:auto}}
@@ -3472,12 +3481,21 @@ function drawAcc(){const a=$('#acc');if(!a.classList.contains('show'))return;con
  if(g('asend')){const send=async t=>{if(!t.trim())return;await netPost('/api/net/message',{text:t});if(g('amsg'))g('amsg').value='';accSig='';refreshNet()};g('asend').onclick=()=>send(g('amsg').value);g('amsg').onkeydown=e=>{if(e.key==='Enter')send(g('amsg').value)};g('ahello').onclick=()=>send('Hello from '+me.name+' 👋');const m=g('amsgs');m.scrollTop=m.scrollHeight}
  clearInterval(keyTimer);if(g('kleft')){const tick=()=>{const k=g('kleft');if(!k)return clearInterval(keyTimer);const s=Math.max(0,Math.round(NET.keyexp-Date.now()/1000));k.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};tick();keyTimer=setInterval(tick,1000)}}
 
+/* tactile sounds: tiny synthesized clicks (no files), off unless turned on in the dock's Music tab */
+const sndOn=()=>{try{return localStorage.getItem('nt.snd')==='1'}catch(e){return false}};const setSnd=v=>{try{localStorage.setItem('nt.snd',v?'1':'0')}catch(e){}};
+let actx=null;function tap(kind){if(!sndOn())return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const t=actx.currentTime,o=actx.createOscillator(),g=actx.createGain(),f=actx.createBiquadFilter();
+ const P={click:[1800,900,.035,.05],done:[660,1320,.12,.07],del:[420,180,.09,.06],on:[880,1760,.08,.06],off:[700,350,.08,.05]}[kind]||[1800,900,.035,.05];
+ o.type=kind==='click'?'triangle':'sine';o.frequency.setValueAtTime(P[0],t);o.frequency.exponentialRampToValueAtTime(P[1],t+P[2]);f.type='lowpass';f.frequency.value=4000;
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(P[3],t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+P[2]);o.connect(f);f.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+P[2]+.02)}catch(e){}}
+window.tap=tap;
+document.addEventListener('pointerdown',e=>{if(!sndOn()||e.button)return;const b=e.target.closest&&e.target.closest('button,[role=button],.pg,.cd,.cwd,input[type=checkbox],select');if(!b)return;
+ const d=b.matches('.cb,.tkc,input[type=checkbox]')?(b.closest('.done')||b.checked?'off':'done'):b.matches('[data-rm],.danger,[data-k="del"]')?'del':'click';tap(d)},true);
 /* ---------- corner dock: focus timer, checklist, memo. Lists and memo live in S.dock (synced with your notes); the running timer lives on this device ---------- */
 (function(){
 const D=()=>{S.dock=S.dock||{};const d=S.dock;d.tasks=d.tasks||[];d.memo=d.memo||'';d.pomo=d.pomo||{focus:45,brk:10,sessions:5};d.log=d.log||[];return d};
 const LS={get(){try{return JSON.parse(localStorage.getItem('nt.pomo')||'null')}catch(e){return null}},set(v){try{v?localStorage.setItem('nt.pomo',JSON.stringify(v)):localStorage.removeItem('nt.pomo')}catch(e){}}};
 let tab='focus',T=LS.get()||{phase:'idle',n:0};/* phase: idle | focus | break ; endAt, leftMs when paused */
-const dock=document.createElement('div');dock.id='dock';dock.innerHTML='<button id="dkf" title="Focus timer"></button><button id="dkc" title="Checklist and memo"></button>';document.body.append(dock);
+const dock=document.createElement('div');dock.id='dock';dock.innerHTML='<button id="dkf" title="Focus timer"></button><button id="dkc" title="Checklist and memo"></button><button id="dkm" title="Music and sounds" aria-label="Music and sounds"></button>';document.body.append(dock);
 const panel=document.createElement('div');panel.id='dkp';document.body.append(panel);
 const fmt=ms=>{const s=Math.max(0,Math.round(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const left=()=>T.phase==='idle'?D().pomo.focus*60000:T.paused?T.leftMs:T.endAt-Date.now();
@@ -3567,8 +3585,36 @@ function drawCal(B){const C=CAL(),y=calM.getFullYear(),m=calM.getMonth(),first=n
  $('#cpaste').onpaste=e=>{e.preventDefault();const a=addCal(calSel,parseTasks(e.clipboardData.getData('text/plain')));drawCal(B);toast(a.length+' item'+(a.length===1?'':'s')+' added to '+sd.toLocaleDateString(undefined,{day:'numeric',month:'short'}))}}
 window.calToday=()=>dayItems(dk(new Date()));
 window.openDock=t=>{tab=t;draw();panel.classList.add('show')};
+/* music: any YouTube link (video, live stream or playlist) plays in a hidden player that survives page changes. Settings stay on this device */
+const MU={get:()=>{try{return JSON.parse(localStorage.getItem('nt.music')||'{}')}catch(e){return{}}},set:o=>{try{localStorage.setItem('nt.music',JSON.stringify(Object.assign(MU.get(),o)))}catch(e){}}};
+const LOFI=[['Lofi beats to study to','https://www.youtube.com/watch?v=jfKfPfyJRdk'],['Synthwave radio','https://www.youtube.com/watch?v=4xDzrJKXOOY'],['Jazz lofi','https://www.youtube.com/watch?v=HuFYqnbVbzY'],['Rain and piano','https://www.youtube.com/watch?v=lE6RYpe9IT0']];
+function ytParse(u){u=(u||'').trim();let m;const list=(u.match(/[?&]list=([\w-]+)/)||[])[1];
+ if((m=u.match(/(?:youtu\.be\/|[?&]v=|\/(?:embed|live|shorts)\/)([\w-]{11})/)))return{v:m[1],list};if(list)return{list};if(/^[\w-]{11}$/.test(u))return{v:u};return null}
+let mPlaying=false;const mHost=document.createElement('div');mHost.id='mhost';document.body.append(mHost);
+function mCmd(func,args){const f=mHost.querySelector('iframe');if(f)f.contentWindow.postMessage(JSON.stringify({event:'command',func,args:args||[]}),'*')}
+function mPlay(url){const y=ytParse(url);if(!y){toast('That does not look like a YouTube link');return false}const vol=MU.get().vol??60;
+ const src='https://www.youtube-nocookie.com/embed/'+(y.v||'videoseries')+'?autoplay=1&enablejsapi=1&loop=1&playsinline=1&controls=0'+(y.list?'&list='+y.list:y.v?'&playlist='+y.v:'');
+ mHost.innerHTML='<iframe src="'+src+'" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin" title="Music player"></iframe>';
+ mHost.querySelector('iframe').onload=()=>{setTimeout(()=>{mCmd('setVolume',[vol]);mCmd('playVideo')},600)};mPlaying=true;MU.set({url});mBadge();return true}
+function mStop(){mHost.innerHTML='';mPlaying=false;mBadge()}
+function mBadge(){const b=$('#dkm');if(!b)return;b.classList.toggle('mon',mPlaying);b.innerHTML=mPlaying?'<span class="meq"><i></i><i></i><i></i></span>':'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>'}
+function drawMusic(B){const m=MU.get(),cur=m.url||'';
+ B.innerHTML='<div class="msec"><div class="mrow"><div><b>Tactile sounds</b><i>Soft clicks when you press buttons and tick things off</i></div><button class="tgl'+(sndOn()?' on':'')+'" id="msnd" role="switch" aria-checked="'+sndOn()+'"><span></span></button></div></div>'
+ +'<div class="msec"><div class="mrow"><div><b>Music</b><i>'+(mPlaying?'Playing'+(m.name?': '+esc(m.name):''):'Off')+'</i></div><button class="tgl'+(mPlaying?' on':'')+'" id="mtg" role="switch" aria-checked="'+mPlaying+'"><span></span></button></div>'
+ +'<div class="mpre">'+LOFI.map(([n,u])=>'<button class="b'+(mPlaying&&cur===u?' on':'')+'" data-u="'+u+'" data-n="'+esc(n)+'">'+esc(n)+'</button>').join('')+(m.mine||[]).map(([n,u])=>'<button class="b'+(mPlaying&&cur===u?' on':'')+'" data-u="'+esc(u)+'" data-n="'+esc(n)+'" data-mine="1">'+esc(n)+'</button>').join('')+'</div>'
+ +'<div class="tkadd"><input id="murl" placeholder="Paste any YouTube link (video, live or playlist)"></div>'
+ +'<div class="mrow mvol"><span>Volume</span><input type="range" id="mvol" min="0" max="100" value="'+(m.vol??60)+'"></div>'
+ +(mPlaying?'<div class="pbtns"><button class="b" id="mpa">Pause</button><button class="b" id="mre">Resume</button></div>':'')+'</div>';
+ $('#msnd').onclick=()=>{setSnd(!sndOn());drawMusic(B);if(sndOn())tap('on')};
+ $('#mtg').onclick=()=>{if(mPlaying)mStop();else mPlay(m.url||LOFI[0][1]);drawMusic(B)};
+ B.querySelectorAll('.mpre button').forEach(b=>{b.onclick=()=>{if(mPlay(b.dataset.u)){MU.set({name:b.dataset.n});drawMusic(B)}};if(b.dataset.mine)b.oncontextmenu=e=>{e.preventDefault();MU.set({mine:(MU.get().mine||[]).filter(x=>x[1]!==b.dataset.u)});drawMusic(B);toast('Removed from your list')}});
+ const go=()=>{const u=$('#murl').value.trim();if(!u)return;if(mPlay(u)){const mine=(MU.get().mine||[]).filter(x=>x[1]!==u);if(!LOFI.some(x=>x[1]===u))mine.unshift(['My link '+(mine.length+1),u]);MU.set({mine:mine.slice(0,6),name:'your link'});drawMusic(B)}};
+ const mu=$('#murl');mu.onkeydown=e=>{if(e.key==='Enter')go()};mu.onpaste=()=>setTimeout(go,0);
+ $('#mvol').oninput=e=>{const v=+e.target.value;MU.set({vol:v});mCmd('setVolume',[v])};
+ if($('#mpa')){$('#mpa').onclick=()=>mCmd('pauseVideo');$('#mre').onclick=()=>mCmd('playVideo')}}
+setTimeout(mBadge,0);window.ytParse=ytParse;
 function draw(){const d=D();badge();tick();
- panel.innerHTML='<div class="dkt"><button data-t="focus" class="'+(tab==='focus'?'on':'')+'">Focus</button><button data-t="tasks" class="'+(tab==='tasks'?'on':'')+'">Checklist</button><button data-t="cal" class="'+(tab==='cal'?'on':'')+'">Calendar</button><button data-t="memo" class="'+(tab==='memo'?'on':'')+'">Memo</button></div><div class="dkb"></div>';
+ panel.innerHTML='<div class="dkt"><button data-t="focus" class="'+(tab==='focus'?'on':'')+'">Focus</button><button data-t="tasks" class="'+(tab==='tasks'?'on':'')+'">Checklist</button><button data-t="cal" class="'+(tab==='cal'?'on':'')+'">Calendar</button><button data-t="memo" class="'+(tab==='memo'?'on':'')+'">Memo</button><button data-t="music" class="'+(tab==='music'?'on':'')+'">Music</button></div><div class="dkb"></div>';
  panel.querySelectorAll('.dkt button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;draw()});const B=panel.querySelector('.dkb');
  if(tab==='focus'){const run=T.phase!=='idle',P=d.pomo,today=new Date().toDateString(),lg=d.log.filter(x=>new Date(x.t).toDateString()===today),fm=lg.filter(x=>x.k==='focus').reduce((a,x)=>a+x.m,0),bm=lg.filter(x=>x.k==='break').reduce((a,x)=>a+x.m,0);
   B.innerHTML='<div class="pring '+(T.phase==='break'?'brk':'')+'"><svg viewBox="0 0 190 190"><circle class="tr" cx="95" cy="95" r="86"/><circle class="pr" cx="95" cy="95" r="86" stroke-dasharray="540" stroke-dashoffset="'+(540*(1-Math.max(0,left())/total()))+'"/></svg><div class="pt"><b>'+fmt(left())+'</b><i>'+(T.phase==='break'?'Break':run?'Session '+T.n+' of '+P.sessions:P.sessions+' sessions of '+P.focus+' min')+(T.paused?' \u00b7 paused':'')+'</i></div></div>'
@@ -3606,12 +3652,12 @@ function draw(){const d=D();badge();tick();
   $('#tkp').onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){addTasks(parseTasks(e.target.value));}};
   if($('#tkcl'))$('#tkcl').onclick=()=>{const old=d.tasks.slice();d.tasks=d.tasks.filter(x=>!x.done);save();draw();toast('Cleared done tasks','Undo',()=>{d.tasks=old;save();draw()})};
   if($('#tkall'))$('#tkall').onclick=()=>{const old=d.tasks.slice();d.tasks=[];save();draw();toast('List cleared','Undo',()=>{d.tasks=old;save();draw()})}}
- else if(tab==='cal')drawCal(B);
+ else if(tab==='cal')drawCal(B);else if(tab==='music')drawMusic(B);
  else{B.innerHTML='<textarea class="memo" id="memo" placeholder="Quick memos and notes. No page needed. Saved as you type."></textarea><div class="tkbar"><span id="memst">'+(d.memo?d.memo.trim().split(/\s+/).length+' words':'')+'</span><button id="memp">Save as a page \u2192</button></div>';
   const m=$('#memo');m.value=d.memo;m.oninput=()=>{d.memo=m.value;save();$('#memst').textContent=m.value.trim()?m.value.trim().split(/\s+/).length+' words':''};
   $('#memp').onclick=()=>{if(!d.memo.trim())return toast('The memo is empty');const html=d.memo.split(/\n{2,}/).map(x=>'<p>'+esc(x).replace(/\n/g,'<br>')+'</p>').join('');newPage(null);const pg=page();pg.title='Memo \u00b7 '+new Date().toLocaleDateString(undefined,{day:'numeric',month:'short'});pg.blocks=[{id:uid(),t:'doc',h:html}];d.memo='';save();panel.classList.remove('show');homeOn=false;render();toast('Memo saved as a page')}}}
 const open=t=>{if(panel.classList.contains('show')&&tab===t){panel.classList.remove('show');return}tab=t;draw();panel.classList.add('show')};
-$('#dkf').onclick=e=>{e.stopPropagation();open('focus')};$('#dkc').onclick=e=>{e.stopPropagation();open(tab==='memo'?'memo':'tasks')};
+$('#dkf').onclick=e=>{e.stopPropagation();open('focus')};$('#dkm').onclick=e=>{e.stopPropagation();open('music')};$('#dkc').onclick=e=>{e.stopPropagation();open(tab==='memo'?'memo':'tasks')};
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#dkp,#dock,.nsheet,#toast'))panel.classList.remove('show')});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel.classList.contains('show'))panel.classList.remove('show')});
 window.dockRedraw=()=>{badge();if(panel.classList.contains('show')&&!panel.contains(document.activeElement))draw()};

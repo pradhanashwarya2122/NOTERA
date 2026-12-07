@@ -1504,13 +1504,13 @@ const baseline=()=>{snapMap={};S.pages.forEach(p=>snapMap[p.id]=pj(p))};
 /* every page remembers when it was last edited (mt) so two laptops can merge page by page */
 let pend=new Set(),fullNext=true,trashSig=null,lastCopy=0;
 function stamp(){S.pages.forEach(p=>{const j=pj(p);if(snapMap[p.id]!==j){p.mt=Date.now();snapMap[p.id]=j;pend.add(p.id)}})}
-function adopt(st){const id=cur;rev=st._rev||rev;delete st._rev;S=st;lastSnap=null;if(!P(id))cur=S.pages[0]?.id;baseline();pend.clear();fullNext=false;trashSig=(S.trash||[]).map(t=>t.id).join(',')}
+function adopt(st){const id=cur;rev=st._rev||rev;delete st._rev;S=st;lastSnap=JSON.stringify(st);if(!P(id))cur=S.pages[0]?.id;baseline();pend.clear();fullNext=false;trashSig=(S.trash||[]).map(t=>t.id).join(',')}
 /* offline copy: every save is written to this browser's IndexedDB first, so nothing is lost if app.py stops. A copy marked dirty never reached the server */
 const localCopy={ok:false,db:null,
  open(){if(this.db)return this.db;this.db=new Promise(res=>{try{const q=indexedDB.open('notera-offline',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>{this.ok=true;res(q.result)};q.onerror=q.onblocked=()=>res(null)}catch(e){res(null)}});return this.db},
  async put(body,dirty){const db=await this.open();if(!db)return;await new Promise(r=>{try{const t=db.transaction('kv','readwrite');t.objectStore('kv').put({body,dirty,t:Date.now()},'state');t.oncomplete=t.onerror=t.onabort=r}catch(e){r()}})},
  async get(){const db=await this.open();if(!db)return null;return new Promise(r=>{try{const q=db.transaction('kv').objectStore('kv').get('state');q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null)}catch(e){r(null)}})}};
-async function save(now){dirty=true;clearTimeout(tm);const f=async()=>{saving=true;const slow=setTimeout(()=>{if(saving)setSaveStatus('Saving…')},600);let sent=[];try{stamp();let r=null,d=null;
+async function save(now){histNote();dirty=true;clearTimeout(tm);const f=async()=>{saving=true;const slow=setTimeout(()=>{if(saving)setSaveStatus('Saving…')},600);let sent=[];try{stamp();let r=null,d=null;
   /* fast path: only the pages that changed since the last save, plus the page order and small settings */
   if(!fullNext&&rev){sent=[...pend];pend.clear();const ts=(S.trash||[]).map(t=>t.id).join(','),{pages:_p,trash:_t,...rest}=S,pb={_rev:rev,pages:S.pages.filter(x=>sent.includes(x.id)),order:S.pages.map(x=>x.id),rest};if(ts!==trashSig)pb.trash=S.trash||[];
    r=await fetch('/api/state/patch',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(pb)});if(r.ok){d=await r.json();trashSig=ts}else{sent.forEach(i=>pend.add(i));sent=[]}}
@@ -2053,8 +2053,7 @@ $('#q').oninput=e=>{q=e.target.value.trim().toLowerCase();renderSide()};
 async function quickSave(){try{clearTimeout(typeT);flushTyping();document.activeElement&&document.activeElement.dispatchEvent(new Event('input',{bubbles:true}));await save(1);toast('Saved')}catch(e){toast('Could not save right now. Your changes are kept and will retry.')}}
 document.addEventListener('keydown',e=>{const mod=e.ctrlKey||e.metaKey;if(!mod||e.altKey)return;const k=e.code;
  if(k==='KeyS'){e.preventDefault();e.stopImmediatePropagation();if(e.shiftKey)masterSave();else quickSave();return}
- if(k!=='KeyZ'&&k!=='KeyY')return;const a=document.activeElement,inNotes=!a||a===document.body||!!(a.closest&&a.closest('#ed'))&&!(a.matches&&a.matches('.cpick input,.cvaddm input'));
- const field=a&&/^(INPUT|SELECT)$/.test(a.tagName)&&!(a.closest&&a.closest('#ed'));if(field||!inNotes&&a&&(a.isContentEditable||/^(INPUT|TEXTAREA)$/.test(a.tagName)))return;
+ if(k!=='KeyZ'&&k!=='KeyY')return;const a=document.activeElement;if(a&&/^(INPUT|SELECT)$/.test(a.tagName)&&!(a.closest&&a.closest('#ed')&&!a.closest('.cpick,.cvaddm')))return;
  e.preventDefault();e.stopImmediatePropagation();undo(k==='KeyY'||e.shiftKey)},true);
 function urSync(){const u=$('#ubt'),r=$('#rbt');if(!u)return;u.disabled=!H.length&&!(lastSnap!==null&&JSON.stringify(S)!==lastSnap);r.disabled=!F.length}
 setTimeout(()=>{$('#ubt').onclick=()=>undo();$('#rbt').onclick=()=>undo(true);urSync();setInterval(urSync,1200)},0);
@@ -2063,11 +2062,15 @@ addEventListener('beforeunload',()=>{navigator.sendBeacon&&dirty&&navigator.send
 /* one undo stack for everything: typing is grouped into a step after a short pause, structural edits are steps of their own */
 let lastSnap=null,typeT=0;
 function flushTyping(){const now=JSON.stringify(S);if(lastSnap!==null&&now!==lastSnap){H.push(lastSnap);if(H.length>80)H.shift();F.length=0}lastSnap=now}
-function snap(){flushTyping();H.push(lastSnap);if(H.length>80)H.shift();F.length=0}
-document.addEventListener('input',e=>{if(e.target.matches&&e.target.matches('.ce,textarea.cd,.mt')){if(!typeT||lastSnap===null)lastSnap=JSON.stringify(S);clearTimeout(typeT);typeT=setTimeout(()=>(window.requestIdleCallback||setTimeout)(()=>{typeT=0;flushTyping()},{timeout:800}),650)}},true);
+function snap(){flushTyping();H.push(lastSnap);if(H.length>80)H.shift();F.length=0;justSnapped=true}
+/* every saved change becomes an undo step, wherever it happened: flashcards, reviews, checklist, calendar, memo, moving pages.
+   Typing is grouped by the burst instead (see below), and changes that are not yours (sync, the timer log) are left out */
+let justSnapped=false,inUndo=false,noHist=false;
+function histNote(){if(inUndo||noHist||typeT)return;const now=JSON.stringify(S);if(lastSnap!==null&&now!==lastSnap&&!justSnapped){H.push(lastSnap);if(H.length>80)H.shift();F.length=0}justSnapped=false;lastSnap=now}
+document.addEventListener('input',e=>{const t=e.target;if(t&&(t.isContentEditable||t.tagName==='TEXTAREA'||(t.tagName==='INPUT'&&/^(text|search|)$/.test(t.type)&&t.closest('#ed')))){if(!typeT||lastSnap===null)lastSnap=JSON.stringify(S);clearTimeout(typeT);typeT=setTimeout(()=>(window.requestIdleCallback||setTimeout)(()=>{typeT=0;flushTyping()},{timeout:800}),650)}},true);
 function undo(redo){clearTimeout(typeT);typeT=0;if(!redo)flushTyping();const from=redo?F:H,to=redo?H:F;if(!from.length)return toast('Nothing to '+(redo?'redo':'undo'));
  const ae=document.activeElement,fb=ae&&ae.closest&&ae.closest('#bl .blk'),fid=fb&&fb.dataset.id;
- to.push(JSON.stringify(S));S=JSON.parse(from.pop());if(!P(cur))cur=S.pages[0]?.id;save(1);lastSnap=JSON.stringify(S);render();toast(redo?'Redone':'Undone');setTimeout(urSync,0);
+ to.push(JSON.stringify(S));S=JSON.parse(from.pop());if(!P(cur))cur=S.pages[0]?.id;inUndo=true;try{save(1)}finally{inUndo=false}window.dockRedraw&&dockRedraw();lastSnap=JSON.stringify(S);render();toast(redo?'Redone':'Undone');setTimeout(urSync,0);
  if(fid){const el=document.querySelector('#bl .blk[data-id="'+fid+'"] .ce,#bl .blk[data-id="'+fid+'"] textarea');if(el){el.focus();try{const r=document.createRange();r.selectNodeContents(el);r.collapse(false);const s=getSelection();s.removeAllRanges();s.addRange(r)}catch(x){}}}}
 function trashHtml(){const T=S.trash||[];return T.length?'<div class="sec" data-rec="1" style="cursor:pointer" title="Open recovery">Trash ('+T.length+')</div>'+T.map(t=>{const r=t.pages.find(p=>p.id===t.root),n=esc(r?.title||'Untitled');return'<div class="trw"><span title="'+n+'">'+n+(t.pages.length>1?' +'+(t.pages.length-1):'')+'</span><button data-r="'+t.id+'" title="Restore">↺</button><button data-x="'+t.id+'" title="Delete forever">×</button></div>'}).join(''):''}
 function movePg(id,to){if(!id||id===to)return;for(let x=to;x;x=P(x)?.parent)if(x===id)return toast('Cannot move a page into itself');snap();P(id).parent=to;if(to)P(to).open=true;save();renderSide()}
@@ -3552,7 +3555,7 @@ const brkLen=n=>{const P=D().pomo;return P.longEvery&&n%P.longEvery===0&&n<P.ses
 const total=()=>(T.phase==='break'?brkLen(T.n):D().pomo.focus)*60000;
 function chime(){try{const a=new (window.AudioContext||window.webkitAudioContext)();[0,.18,.36].forEach((t,i)=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=[660,880,990][i];o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(.0001,a.currentTime+t);g.gain.exponentialRampToValueAtTime(.18,a.currentTime+t+.02);g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+t+.6);o.start(a.currentTime+t);o.stop(a.currentTime+t+.65)})}catch(e){}}
 function notify(msg){chime();toast(msg);try{if(document.hidden&&window.Notification&&Notification.permission==='granted')new Notification('Notera',{body:msg})}catch(e){}}
-function logIt(kind,min){const d=D();d.log.push({id:uid(),t:Date.now(),k:kind,m:Math.round(min)});if(d.log.length>600)d.log.splice(0,d.log.length-600);save()}
+function logIt(kind,min){const d=D();d.log.push({id:uid(),t:Date.now(),k:kind,m:Math.round(min)});if(d.log.length>600)d.log.splice(0,d.log.length-600);noHist=true;try{save()}finally{noHist=false}if(!typeT)lastSnap=JSON.stringify(S)}
 function start(phase,from){const d=D(),t0=from||Date.now();T={phase,n:T.n||0,endAt:t0+(phase==='break'?brkLen(T.n||1):d.pomo.focus)*60000,startAt:t0};if(phase==='focus'&&!T.n)T.n=1;LS.set(T);if(!from){try{if(window.Notification&&Notification.permission==='default')Notification.requestPermission()}catch(e){}}schedule();draw()}
 /* tell the app about every upcoming change, so it can notify you even with this window closed */
 function schedule(){const d=D(),al=[];if(T.phase!=='idle'&&!T.paused){let at=T.endAt,ph=T.phase,n=T.n;

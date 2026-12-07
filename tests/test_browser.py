@@ -499,6 +499,28 @@ try:
         srv_pages = json.loads(urllib.request.urlopen(URL + "/api/state").read())["pages"]
         ok(any(b.get("h", "").endswith("world!") for p in srv_pages for b in p.get("blocks", [])), "after Ctrl+S the server has the latest text")
 
+        # undo covers flashcards, the checklist and the calendar too
+        pg.evaluate("homeOn=false;newPage(null);page().blocks=[{id:'fq1',t:'qa',h:'What is BFS?',a:'Level order'}];save(1);render()")
+        pg.wait_for_timeout(300)
+        pg.evaluate("document.querySelector('#bl .blk[data-id=\"fq1\"] .qa').classList.add('open')")
+        pg.locator('#bl .blk[data-id="fq1"] .qaq').click(); pg.keyboard.press("End"); pg.keyboard.type(" (queue)")
+        pg.wait_for_timeout(900)
+        pg.keyboard.press("Control+z"); pg.wait_for_timeout(300)
+        ok(pg.evaluate("P(cur).blocks[0].h") == "What is BFS?", "Ctrl+Z undoes typing in a flashcard")
+        pg.evaluate("P(cur).blocks[0].due=Date.now()+864e5*3;save()")
+        pg.mouse.click(5, 400); pg.keyboard.press("Control+z"); pg.wait_for_timeout(300)
+        ok(not pg.evaluate("P(cur).blocks[0].due"), "Ctrl+Z undoes a flashcard review result")
+        pg.evaluate("openDock('tasks')"); pg.wait_for_timeout(200)
+        pg.evaluate("S.dock.tasks.push({id:'tz1',t:'undo me',done:false});save();dockRedraw()")
+        pg.wait_for_timeout(200)
+        pg.locator('.tk[data-id="tz1"] .cb').click(); pg.wait_for_timeout(200)
+        ok(pg.evaluate("S.dock.tasks.find(x=>x.id==='tz1').done") is True, "ticking a checklist item")
+        pg.keyboard.press("Control+z"); pg.wait_for_timeout(300)
+        ok(pg.evaluate("S.dock.tasks.find(x=>x.id==='tz1').done") is False, "Ctrl+Z un-ticks it")
+        pg.keyboard.press("Control+y"); pg.wait_for_timeout(300)
+        ok(pg.evaluate("S.dock.tasks.find(x=>x.id==='tz1').done") is True, "Ctrl+Y ticks it again")
+        pg.keyboard.press("Escape")
+
         # + Add menu is grouped, pasted answers have learning buttons
         pg.evaluate("homeOn=false;newPage(null);const p=page();p.blocks=[{id:uid(),t:'prompt',h:'<h2>What is a heap?</h2><p>A tree where each parent beats its children.</p><p>Why use one?</p><p>Fast access to the smallest item.</p>'}];render()")
         pg.wait_for_timeout(300)

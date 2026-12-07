@@ -196,7 +196,8 @@ hr{border:0;border-top:1px solid var(--ln);margin:18px 0;width:100%}
 .mrow{display:flex;align-items:center;gap:12px;justify-content:space-between}.mrow b{display:block;font:600 14px var(--ui)}.mrow i{display:block;font-style:normal;font-size:12px;line-height:1.4;margin-top:2px;color:var(--mut)}
 .tgl{flex:none;width:44px;height:26px;border-radius:13px;background:var(--veil2);position:relative;transition:background .2s}.tgl span{position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .25s cubic-bezier(.32,.72,0,1)}.tgl.on{background:#34c759}.tgl.on span{transform:translateX(18px)}
 .mpre{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.mpre .b{border-radius:999px;font-size:12.5px;padding:0 12px;min-height:30px}.mpre .b.on{background:var(--acc,var(--blue));color:#fff;border-color:transparent}
-.msnds{margin-top:12px;display:grid;gap:6px}.mskr{display:flex;align-items:center;gap:6px;font-size:13px}.mskr span{width:74px}.mskr em{flex:1;font-style:normal;font-size:12px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mskr .b{min-height:26px;padding:0 9px;border-radius:999px;font-size:12px}
+.msnds{margin-top:12px;display:grid;gap:6px}.mskh{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--mut);margin-bottom:2px}.mskh .b{min-height:26px;padding:0 10px;border-radius:999px;font-size:12px}
+.mskr select{flex:1;min-width:0;height:28px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--tx);font:12.5px var(--ui);padding:0 6px}.mskr{display:flex;align-items:center;gap:6px;font-size:13px}.mskr span{width:84px;flex:none;font-size:12.5px}.mskr{min-width:0}.mskr .b{flex:none}.mskr em{flex:1;font-style:normal;font-size:12px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mskr .b{min-height:26px;padding:0 9px;border-radius:999px;font-size:12px}
 .mvol{margin-top:10px;font-size:12.5px;color:var(--mut)}.mvol input{flex:1;accent-color:var(--acc,var(--blue))}
 #dock>button.mon{background:var(--acc,var(--blue));color:#fff;border-color:transparent}
 .meq{display:inline-flex;gap:2px;align-items:flex-end;height:13px}.meq i{width:3px;background:currentColor;border-radius:2px;animation:meq 1s ease-in-out infinite}.meq i:nth-child(2){animation-delay:-.35s}.meq i:nth-child(3){animation-delay:-.7s}
@@ -3484,18 +3485,48 @@ function drawAcc(){const a=$('#acc');if(!a.classList.contains('show'))return;con
 
 /* tactile sounds: tiny synthesized clicks (no files), off unless turned on in the dock's Music tab */
 const sndOn=()=>{try{return localStorage.getItem('nt.snd')==='1'}catch(e){return false}};const setSnd=v=>{try{localStorage.setItem('nt.snd',v?'1':'0')}catch(e){}};
-const SKINDS=[['click','Click'],['done','Tick off'],['del','Delete'],['on','Switch on']];
 const sndVol=()=>{try{const v=localStorage.getItem('nt.sndvol');return v===null?70:+v}catch(e){return 70}};
 const sndCustom=()=>{try{return JSON.parse(localStorage.getItem('nt.sndc')||'{}')}catch(e){return{}}};
 const sndBuf={};function setSndCustom(k,v){const c=sndCustom();if(v)c[k]=v;else delete c[k];delete sndBuf[k];try{localStorage.setItem('nt.sndc',JSON.stringify(c));return true}catch(e){note('That sound is too big to keep. Try a shorter clip.');return false}}
 async function playCustom(k,src,vol){actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(!sndBuf[k]){const ab=await (await fetch(src)).arrayBuffer();sndBuf[k]=await actx.decodeAudioData(ab)}const n=actx.createBufferSource(),g=actx.createGain();n.buffer=sndBuf[k];g.gain.value=vol;n.connect(g);g.connect(actx.destination);n.start()}
-let actx=null;function tap(kind,force){if(!sndOn()&&!force)return;const vol=sndVol()/100;if(!vol)return;const cu=sndCustom()[kind==='off'?'done':kind];if(cu){playCustom(kind==='off'?'done':kind,cu.src,vol).catch(()=>{});return}try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const t=actx.currentTime,o=actx.createOscillator(),g=actx.createGain(),f=actx.createBiquadFilter();
- const P={click:[1800,900,.035,.05],done:[660,1320,.12,.07],del:[420,180,.09,.06],on:[880,1760,.08,.06],off:[700,350,.08,.05]}[kind]||[1800,900,.035,.05];
- o.type=kind==='click'?'triangle':'sine';o.frequency.setValueAtTime(P[0],t);o.frequency.exponentialRampToValueAtTime(P[1],t+P[2]);f.type='lowpass';f.frequency.value=4000;
- g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(P[3]*vol*1.4,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+P[2]);o.connect(f);f.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+P[2]+.02)}catch(e){}}
-window.tap=tap;
-document.addEventListener('pointerdown',e=>{if(!sndOn()||e.button)return;const b=e.target.closest&&e.target.closest('button,[role=button],.pg,.cd,.cwd,input[type=checkbox],select');if(!b)return;
+let actx=null;
+/* mechanical keyboard sounds, built from noise and resonance (no recordings): each switch has a body "thock" and a top "tick", with tiny random variation so no two presses sound the same */
+const SW={
+ thock:{n:'Thock (lubed linear)',body:[150,.055,.9],noise:[900,1.4,.028,.55],tick:[0,0,0],rel:.35},
+ deep:{n:'Deep thock (spacebar)',body:[95,.08,1],noise:[520,1.2,.045,.6],tick:[0,0,0],rel:.4},
+ creamy:{n:'Creamy (tactile)',body:[210,.045,.6],noise:[1500,1.8,.022,.6],tick:[0,0,0],rel:.25},
+ clicky:{n:'Clicky (blue switch)',body:[260,.03,.35],noise:[4200,2.2,.012,.5],tick:[3100,.012,.55],rel:.5},
+ marble:{n:'Marbly (ceramic keycaps)',body:[330,.035,.45],noise:[2600,3,.02,.5],tick:[1900,.02,.25],rel:.3},
+ typewriter:{n:'Typewriter',body:[120,.05,.7],noise:[2200,.9,.035,.75],tick:[4400,.03,.2],rel:0},
+ soft:{n:'Soft tap',body:[0,0,0],noise:[0,0,0,0],tick:[1800,.035,.35],rel:0},
+ bubble:{n:'Bubble pop',bubble:1},
+ chime:{n:'Bright chime',chime:1},
+ none:{n:'Silent'}};
+const SKINDS=[['click','Button click','thock'],['key','Typing','creamy'],['space','Space bar','deep'],['enter','Enter key','clicky'],['back','Backspace','thock'],['done','Tick off','bubble'],['del','Delete','deep'],['on','Switch on','chime']];
+const sndMap=()=>{try{return JSON.parse(localStorage.getItem('nt.sndmap')||'{}')}catch(e){return{}}};
+const setSndMap=(k,v)=>{const m=sndMap();m[k]=v;try{localStorage.setItem('nt.sndmap',JSON.stringify(m))}catch(e){}};
+const presetOf=k=>{const m=sndMap();return SW[m[k]]?m[k]:(SKINDS.find(x=>x[0]===k)||[0,0,'thock'])[2]};
+let noiseBuf=null;
+function synth(id,vol){const S0=SW[id];if(!S0||id==='none'||!vol)return;actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();
+ const t=actx.currentTime+.002,j=()=>1+(Math.random()-.5)*.09,out=actx.createGain();out.gain.value=vol;
+ const comp=actx.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=4;out.connect(comp);comp.connect(actx.destination);
+ if(!noiseBuf){noiseBuf=actx.createBuffer(1,actx.sampleRate*.25,actx.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+ const env=(node,peak,len,at)=>{const g=actx.createGain();g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(peak,at+.0015);g.gain.exponentialRampToValueAtTime(.0001,at+len);node.connect(g);g.connect(out);return g};
+ const tone=(f0,f1,len,peak,at,type)=>{const o=actx.createOscillator();o.type=type||'sine';o.frequency.setValueAtTime(f0,at);o.frequency.exponentialRampToValueAtTime(Math.max(30,f1),at+len);env(o,peak,len,at);o.start(at);o.stop(at+len+.02)};
+ const hit=(at,scale)=>{
+  if(S0.body&&S0.body[0])tone(S0.body[0]*j(),S0.body[0]*.6,S0.body[1]*j(),S0.body[2]*scale,at);
+  if(S0.noise&&S0.noise[0]){const n=actx.createBufferSource();n.buffer=noiseBuf;n.playbackRate.value=j();const bp=actx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=S0.noise[0]*j();bp.Q.value=S0.noise[1];n.connect(bp);env(bp,S0.noise[3]*scale,S0.noise[2]*j(),at);n.start(at,Math.random()*.15);n.stop(at+S0.noise[2]+.03)}
+  if(S0.tick&&S0.tick[0])tone(S0.tick[0]*j(),S0.tick[0]*.8,S0.tick[1],S0.tick[2]*scale,at,'triangle')};
+ if(S0.bubble){tone(380*j(),980,.09,.5,t);return}
+ if(S0.chime){tone(880,1760,.09,.32,t);tone(1320,2640,.14,.18,t+.05);return}
+ hit(t,1);if(S0.rel)hit(t+.055+Math.random()*.03,S0.rel)}
+function tap(kind,force){if(!sndOn()&&!force)return;const vol=sndVol()/100;if(!vol)return;const k=kind==='off'?'done':kind;const cu=sndCustom()[k];if(cu){playCustom(k,cu.src,vol).catch(()=>{});return}try{synth(presetOf(k),vol*(k==='key'||k==='back'?.8:1))}catch(e){}}
+window.tap=tap;window.SW=SW;
+document.addEventListener('pointerdown',e=>{if(!sndOn()||e.button)return;const b=e.target.closest&&e.target.closest('button,[role=button],a,.pg,.cd,.cwd,.hc,input[type=checkbox],input[type=range],select,summary,label');if(!b)return;
  const d=b.matches('.cb,.tkc,input[type=checkbox]')?(b.closest('.done')||b.checked?'off':'done'):b.matches('[data-rm],.danger,[data-k="del"]')?'del':'click';tap(d)},true);
+/* typing sounds in notes and fields */
+document.addEventListener('keydown',e=>{if(!sndOn()||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;const t=e.target;if(!(t.isContentEditable||/^(INPUT|TEXTAREA)$/.test(t.tagName)))return;if(t.type==='range')return;
+ const k=e.key===' '?'space':e.key==='Enter'?'enter':(e.key==='Backspace'||e.key==='Delete')?'back':e.key.length===1?'key':null;if(k)tap(k)},true);
 /* ---------- corner dock: focus timer, checklist, memo. Lists and memo live in S.dock (synced with your notes); the running timer lives on this device ---------- */
 (function(){
 const D=()=>{S.dock=S.dock||{};const d=S.dock;d.tasks=d.tasks||[];d.memo=d.memo||'';d.pomo=d.pomo||{focus:45,brk:10,sessions:5};d.log=d.log||[];return d};
@@ -3609,8 +3640,8 @@ window.addEventListener('message',e=>{if(!/youtube(-nocookie)?\.com$/.test(new U
 function mStop(){mHost.innerHTML='';mPlaying=false;mBadge()}
 function mBadge(){const b=$('#dkm');if(!b)return;b.classList.toggle('mon',mPlaying);b.innerHTML=mPlaying?'<span class="meq"><i></i><i></i><i></i></span>':'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>'}
 function drawMusic(B){const m=MU.get(),cur=m.url||'';
- B.innerHTML='<div class="msec"><div class="mrow"><div><b>Tactile sounds</b><i>Soft clicks when you press buttons and tick things off</i></div><button class="tgl'+(sndOn()?' on':'')+'" id="msnd" role="switch" aria-checked="'+sndOn()+'"><span></span></button></div>'
- +(sndOn()?'<div class="msnds">'+SKINDS.map(([k,n])=>{const c=sndCustom()[k];return'<div class="mskr"><span>'+n+'</span><em>'+(c?esc(c.name):'Built-in')+'</em><button class="b" data-try="'+k+'" title="Play it">\u25b6</button><button class="b" data-up="'+k+'">'+(c?'Replace':'Use my own')+'</button>'+(c?'<button class="b" data-reset="'+k+'" title="Back to the built-in sound">Reset</button>':'')+'</div>'}).join('')+'<div class="mrow mvol"><span>Sound volume</span><input type="range" id="msvol" min="0" max="100" value="'+sndVol()+'"></div><input type="file" id="msfile" accept="audio/*" hidden></div>':'')+'</div>'
+ B.innerHTML='<div class="msec"><div class="mrow"><div><b>Tactile sounds</b><i>Mechanical keyboard sounds for clicks, typing and actions</i></div><button class="tgl'+(sndOn()?' on':'')+'" id="msnd" role="switch" aria-checked="'+sndOn()+'"><span></span></button></div>'
+ +(sndOn()?'<div class="msnds">'+'<div class="mskh"><span>Sound for each action</span><button class="b" id="mspack">One switch for all</button></div>'+SKINDS.map(([k,n])=>{const c=sndCustom()[k],cur=presetOf(k);return'<div class="mskr"><span>'+n+'</span>'+(c?'<em title="'+esc(c.name)+'">'+esc(c.name)+'</em>':'<select data-pick="'+k+'" aria-label="Sound for '+n+'">'+Object.entries(SW).map(([id,o])=>'<option value="'+id+'"'+(id===cur?' selected':'')+'>'+o.n+'</option>').join('')+'</select>')+'<button class="b" data-try="'+k+'" title="Play it">\u25b6</button><button class="b" data-up="'+k+'" title="Use your own sound file">'+(c?'Replace':'↑ File')+'</button>'+(c?'<button class="b" data-reset="'+k+'" title="Back to the built-in sounds">Reset</button>':'')+'</div>'}).join('')+'<div class="mrow mvol"><span>Sound volume</span><input type="range" id="msvol" min="0" max="100" value="'+sndVol()+'"></div><input type="file" id="msfile" accept="audio/*" hidden></div>':'')+'</div>'
  +'<div class="msec"><div class="mrow"><div><b>Music</b><i>'+(mPlaying?'Playing'+(m.name?': '+esc(m.name):''):'Off')+'</i></div><button class="tgl'+(mPlaying?' on':'')+'" id="mtg" role="switch" aria-checked="'+mPlaying+'"><span></span></button></div>'
  +'<div class="mpre">'+LOFI.map(([n,u])=>'<button class="b'+(mPlaying&&cur===u?' on':'')+'" data-u="'+u+'" data-n="'+esc(n)+'">'+esc(n)+'</button>').join('')+(m.mine||[]).map(([n,u])=>'<button class="b'+(mPlaying&&cur===u?' on':'')+'" data-u="'+esc(u)+'" data-n="'+esc(n)+'" data-mine="1">'+esc(n)+'</button>').join('')+'</div>'
  +'<div class="tkadd"><input id="murl" placeholder="Paste any YouTube link (video, live or playlist)"></div>'
@@ -3618,6 +3649,8 @@ function drawMusic(B){const m=MU.get(),cur=m.url||'';
  +(mPlaying?'<div class="pbtns"><button class="b" id="mpa">Pause</button><button class="b" id="mre">Resume</button></div>':'')+'</div>';
  $('#msnd').onclick=()=>{setSnd(!sndOn());drawMusic(B);if(sndOn())tap('on')};
  B.querySelectorAll('[data-try]').forEach(b=>b.onclick=e=>{e.stopPropagation();tap(b.dataset.try,true)});
+ B.querySelectorAll('[data-pick]').forEach(sl=>sl.onchange=()=>{setSndMap(sl.dataset.pick,sl.value);tap(sl.dataset.pick,true)});
+ {const pk=$('#mspack');if(pk)pk.onclick=async()=>{const ids=Object.keys(SW).filter(x=>!['bubble','chime','none'].includes(x));const c=await choose('Pick one switch for clicks and typing. Tick off, delete and switch-on keep their own sounds.',ids.map(x=>SW[x].n));if(typeof c!=='number')return;const id=ids[c];['click','key','back','enter'].forEach(k=>setSndMap(k,id));setSndMap('space',id==='thock'?'deep':id);drawMusic(B);tap('key',true)}}
  B.querySelectorAll('[data-reset]').forEach(b=>b.onclick=()=>{setSndCustom(b.dataset.reset,null);drawMusic(B)});
  B.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{const fi=$('#msfile');fi.onchange=()=>{const f=fi.files[0];fi.value='';if(!f)return;if(f.size>600*1024){note('Please pick a short sound under 600 KB. Clicks work best when they are well under a second long.');return}const r=new FileReader();r.onload=()=>{if(setSndCustom(b.dataset.up,{name:f.name.slice(0,40),src:r.result})){drawMusic(B);tap(b.dataset.up,true)}};r.readAsDataURL(f)};fi.click()});
  {const sv=$('#msvol');if(sv)sv.oninput=()=>{try{localStorage.setItem('nt.sndvol',sv.value)}catch(e){}};if(sv)sv.onchange=()=>tap('click',true)}

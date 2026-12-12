@@ -1355,6 +1355,16 @@ def block_md(b, assets):
     if t == "lc":
         bits = [("Platform", b.get("plat")), ("Number", b.get("num")), ("Link", b.get("url")), ("Difficulty", b.get("diff")), ("Status", b.get("status")), ("Attempts", b.get("attempts")), ("Confidence", b.get("conf")), ("Solved", b.get("solved")), ("Related", b.get("rel"))]
         return "\n".join("- **%s:** %s" % (k, v) for k, v in bits if v not in (None, "", 0))
+    if t == "resource":
+        lines = ["## %s" % (b.get("title") or "Learning resource")]
+        if b.get("url"):
+            lines.append("Link: %s" % b["url"])
+        if b.get("banner"):
+            lines.append("Banner: %s" % b["banner"])
+        items = b.get("items") or []
+        if items:
+            lines.append("\n".join("- [%s] %s" % ("x" if i.get("done") else " ", i.get("title") or i.get("url") or "Untitled item") for i in items))
+        return "\n\n".join(lines)
     if t == "stepper":
         return "**%s**\n\nArray: %s\n\n%s" % (b.get("title", "Stepper"), ", ".join(map(str, b.get("arr", []))), "\n".join("%d. %s" % (i + 1, s2.get("note", "")) for i, s2 in enumerate(b.get("steps", []))))
     if t == "quiz":

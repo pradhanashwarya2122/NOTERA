@@ -1281,6 +1281,82 @@ def img_upload():
     return jsonify({"url": "/img/" + name})
 
 
+def _yt_value(value):
+    if isinstance(value, dict):
+        if isinstance(value.get("content"), str):
+            return value["content"]
+        if isinstance(value.get("simpleText"), str):
+            return value["simpleText"]
+        runs = value.get("runs")
+        if isinstance(runs, list):
+            return "".join(str(x.get("text", "")) for x in runs if isinstance(x, dict))
+    return str(value) if value is not None else ""
+
+
+def _yt_walk_playlist(node, out):
+    if isinstance(node, dict):
+        old = node.get("playlistVideoRenderer")
+        if isinstance(old, dict):
+            vid = old.get("videoId")
+            if vid:
+                thumbs = ((old.get("thumbnail") or {}).get("thumbnails") or [])
+                out.append({"id": vid, "title": _yt_value(old.get("title")) or "Untitled video", "duration": _yt_value(old.get("lengthText")), "thumbnail": (thumbs[-1] if thumbs else {}).get("url") or "https://i.ytimg.com/vi/%s/hqdefault.jpg" % vid})
+        lock = node.get("lockupViewModel")
+        if isinstance(lock, dict) and lock.get("contentId"):
+            vid = str(lock["contentId"])
+            meta = lock.get("metadata") or {}
+            meta = meta.get("lockupMetadataViewModel") if isinstance(meta, dict) else {}
+            thumbs = (((lock.get("contentImage") or {}).get("thumbnailViewModel") or {}).get("image") or {}).get("sources") or []
+            duration = ""
+            def find_duration(value):
+                nonlocal duration
+                if duration or not isinstance(value, (dict, list)):
+                    return
+                if isinstance(value, dict):
+                    badge = value.get("thumbnailBadgeViewModel")
+                    if isinstance(badge, dict) and re.fullmatch(r"\d{1,2}:\d{2}(?::\d{2})?", str(badge.get("text", ""))):
+                        duration = badge["text"]
+                    for child in value.values():
+                        find_duration(child)
+                else:
+                    for child in value:
+                        find_duration(child)
+            find_duration(lock.get("contentImage"))
+            out.append({"id": vid, "title": _yt_value((meta or {}).get("title")) or "Untitled video", "duration": duration, "thumbnail": (thumbs[-1] if thumbs else {}).get("url") or "https://i.ytimg.com/vi/%s/hqdefault.jpg" % vid})
+        for value in node.values():
+            _yt_walk_playlist(value, out)
+    elif isinstance(node, list):
+        for value in node:
+            _yt_walk_playlist(value, out)
+
+
+@app.get("/api/youtube/playlist")
+def youtube_playlist():
+    playlist_id = (request.args.get("list") or "").strip()
+    if not re.fullmatch(r"[A-Za-z0-9_-]{8,}", playlist_id):
+        return jsonify({"ok": False, "error": "Paste a public YouTube playlist link."}), 400
+    url = "https://www.youtube.com/playlist?list=" + urllib.parse.quote(playlist_id)
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (Notera playlist importer)"})
+        raw = urllib.request.urlopen(req, timeout=20).read().decode("utf-8", "replace")
+        match = re.search(r"var ytInitialData = (.*?);</script>", raw, re.S)
+        if not match:
+            raise ValueError("YouTube did not return playlist data")
+        data = json.loads(match.group(1))
+        videos, seen = [], set()
+        _yt_walk_playlist(data, videos)
+        videos = [v for v in videos if not (v["id"] in seen or seen.add(v["id"]))]
+        header = data.get("header", {}).get("pageHeaderRenderer", {}) if isinstance(data, dict) else {}
+        title = _yt_value(header.get("title"))
+        if not title:
+            title = _yt_value((((header.get("content") or {}).get("pageHeaderViewModel") or {}).get("title") or {}).get("dynamicTextViewModel", {}).get("text"))
+        if not videos:
+            raise ValueError("No public videos were found in that playlist")
+        return jsonify({"ok": True, "playlistId": playlist_id, "title": title or "YouTube playlist", "banner": videos[0]["thumbnail"], "videos": videos})
+    except Exception as exc:
+        return jsonify({"ok": False, "error": str(exc)[:180]}), 502
+
+
 @app.get("/img/<name>")
 def img_get(name):
     f = _img_path("/img/" + name)
@@ -1355,13 +1431,13 @@ def block_md(b, assets):
     if t == "lc":
         bits = [("Platform", b.get("plat")), ("Number", b.get("num")), ("Link", b.get("url")), ("Difficulty", b.get("diff")), ("Status", b.get("status")), ("Attempts", b.get("attempts")), ("Confidence", b.get("conf")), ("Solved", b.get("solved")), ("Related", b.get("rel"))]
         return "\n".join("- **%s:** %s" % (k, v) for k, v in bits if v not in (None, "", 0))
-    if t == "resource":
-        lines = ["## %s" % (b.get("title") or "Learning resource")]
+    if t == "playlist":
+        lines = ["## %s" % (b.get("title") or "YouTube playlist")]
         if b.get("url"):
             lines.append("Link: %s" % b["url"])
         if b.get("banner"):
             lines.append("Banner: %s" % b["banner"])
-        items = b.get("items") or []
+        items = b.get("videos") or []
         if items:
             lines.append("\n".join("- [%s] %s" % ("x" if i.get("done") else " ", i.get("title") or i.get("url") or "Untitled item") for i in items))
         return "\n\n".join(lines)

@@ -136,7 +136,7 @@
       st.textContent = '#psy{position:fixed;inset:0;z-index:90;display:flex;justify-content:center;align-items:flex-start;padding:8vh 14px 0;background:rgba(10,10,10,.4);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);opacity:0;visibility:hidden;transition:opacity .16s,visibility .16s}#psy.show{opacity:1;visibility:visible}#psy .icb label{display:flex;flex-direction:column;gap:4px;font:500 12px var(--ui);color:var(--mut)}#psy .icb input{background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:10px 12px;font:500 15px var(--ui);color:var(--tx);outline:0}#psy .icb small{font:12.5px/1.5 var(--ui);color:var(--mut)}#psy .icb small a{color:var(--y)}#psy .psb{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}#psy .psb button{padding:9px 16px;border-radius:10px;border:1px solid var(--ln);font:600 13.5px var(--ui);color:var(--tx)}#psy .psb .pri{background:var(--tx);color:var(--bg);border-color:transparent}#psy .pss{font:600 13px var(--ui);color:var(--mut)}';
       document.head.append(st);
     }
-    const cfg = gcfg() || { repo: 'pradhanashwarya2122/notera-notes', token: '' };
+    const cfg = gcfg() || { repo: '', token: '' };
     w.innerHTML = '<div class="icbox"><div class="ich"><b>Sync with GitHub</b><button id="psx" aria-label="Close">×</button></div><div class="icb">' +
       '<small>Your notes stay on this device and are copied to your <b>private</b> notes repository, the same one your laptop uses. The token is saved only in this browser.</small>' +
       '<label>Notes repository<input id="psr" value="' + cfg.repo.replace(/"/g, '&quot;') + '" placeholder="owner/notera-notes" spellcheck="false" autocapitalize="off"></label>' +

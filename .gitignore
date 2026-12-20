@@ -11,3 +11,4 @@ sync_config.json
 ai_config.json
 dist/
 build/
+packaging/version_info.txt

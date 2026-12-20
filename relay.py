@@ -108,7 +108,7 @@ def pair_create():
         _purge()
         key = None
         while key is None or key in _db["keys"]:
-            key = "%06d" % random.randint(0, 999999)
+            key = "%06d" % secrets.randbelow(1000000)
         rid = secrets.token_urlsafe(18)
         now = time.time()
         room = {"members": {user["id"]: {"user": user, "joined": now, "seen": now}}, "book": [], "messages": [], "created": now}

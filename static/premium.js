@@ -52,7 +52,7 @@ afterRender();
 
 /* ---------- the sidebar highlight glides between pages ---------- */
 (()=>{const tree=$('#tree');if(!tree)return;let prev=null;
- const place=()=>{const on=tree.querySelector('.pg.on');tree.classList.toggle('haspill',!!on);if(!on){prev=null;return}
+ const place=()=>{let on=tree.querySelector('.pg.on');if(on){const box=on.closest('.pgs');if(!on.offsetParent||!on.offsetHeight||(box&&!box.classList.contains('open')))on=null}tree.classList.toggle('haspill',!!on);if(!on){prev=null;return}
   const y=on.offsetTop,h=on.offsetHeight,pill=document.createElement('div');pill.className='sbpill';
   pill.style.cssText='top:'+(prev&&!calm()?prev.y:y)+'px;height:'+(prev&&!calm()?prev.h:h)+'px';tree.prepend(pill);
   if(prev&&!calm())requestAnimationFrame(()=>requestAnimationFrame(()=>{pill.style.top=y+'px';pill.style.height=h+'px'}));prev={y,h}};

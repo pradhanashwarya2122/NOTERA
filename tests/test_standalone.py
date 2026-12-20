@@ -122,7 +122,12 @@ try:
         ok(FAKE["puts"] == puts, "a second sync with nothing new uploads nothing")
         FAKE["content"] = "{}"
         pg.wait_for_function("fetch('/api/rev').then(r=>r.json()).then(d=>d.sync.status!=='syncing')", polling=200, timeout=15000)
-        bad = pg.evaluate("localStorage.setItem('nt.gh',JSON.stringify({repo:'me/missing',token:'tok'}));fetch('/api/sync/now',{method:'POST'}).then(r=>r.json())")
+        pg.evaluate("localStorage.setItem('nt.gh',JSON.stringify({repo:'me/missing',token:'tok'}))")
+        for _ in range(20):  # a background sync may still be finishing; ask again until this one really runs
+            bad = pg.evaluate("fetch('/api/sync/now',{method:'POST'}).then(r=>r.json())")
+            if bad.get("status") != "syncing" and not str(bad.get("msg", "")).startswith("Syncing"):
+                break
+            pg.wait_for_timeout(300)
         ok(bad["status"] == "error", "a wrong repository gives a clear error: %s" % bad["msg"])
         pg.evaluate("localStorage.setItem('nt.gh',JSON.stringify({repo:'me/notes',token:'tok'}))")
 

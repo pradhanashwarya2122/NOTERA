@@ -52,6 +52,37 @@ BACKUP_DIR.mkdir(exist_ok=True)
 app = Flask(__name__, static_folder=None)
 app.config["MAX_CONTENT_LENGTH"] = 200 * 1024 * 1024
 
+_LOCAL_HOSTS = {"127.0.0.1", "localhost", "notera.localhost", "[::1]"}
+
+
+@app.before_request
+def _local_guard():
+    """Notera's server is only for the Notera window on this computer.
+    - Host check: blocks DNS-rebinding pages that point their own domain at 127.0.0.1.
+    - Origin check: blocks any other website (open in your browser) from sending requests here,
+      which would otherwise reach endpoints such as /api/run that run code."""
+    host = (request.host or "").rsplit(":", 1)[0].lower() if not (request.host or "").startswith("[") else (request.host or "").split("]")[0] + "]"
+    if host not in _LOCAL_HOSTS:
+        return "Forbidden host", 403
+    origin = request.headers.get("Origin")
+    if origin and origin != "null":
+        o = urllib.parse.urlsplit(origin)
+        if (o.hostname or "").lower() not in {"127.0.0.1", "localhost", "notera.localhost", "::1"}:
+            return jsonify({"error": "cross-site request blocked"}), 403
+    elif origin == "null" and request.method not in ("GET", "HEAD"):
+        return jsonify({"error": "cross-site request blocked"}), 403
+    site = request.headers.get("Sec-Fetch-Site")
+    if site == "cross-site" and request.method not in ("GET", "HEAD"):
+        return jsonify({"error": "cross-site request blocked"}), 403
+
+
+@app.after_request
+def _headers(resp):
+    resp.headers.setdefault("X-Content-Type-Options", "nosniff")
+    resp.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    resp.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
+    return resp
+
 
 def load_state():
     if PAGES_FILE.exists():
@@ -1645,6 +1676,43 @@ def about():
                     "python": "built-in (standard library only)" if "--run-python" in py else py[0]})
 
 
+def _ver_tuple(v):
+    return tuple(int(x) for x in re.findall(r"\d+", v or "")[:3]) or (0,)
+
+
+@app.get("/api/update")
+def update_check():
+    """Is a newer release out? Reads GitHub Releases for the repo named in network_config.json ("updates": "owner/repo")."""
+    repo = (_read_json(NET_DEFAULT) or {}).get("updates", "").strip()
+    if not re.match(r"^[\w.-]+/[\w.-]+$", repo):
+        return jsonify({"newer": False, "reason": "no release feed configured"})
+    try:
+        req = urllib.request.Request("https://api.github.com/repos/%s/releases/latest" % repo,
+                                     headers={"Accept": "application/vnd.github+json", "User-Agent": "Notera-update-check"})
+        with urllib.request.urlopen(req, timeout=8) as r:
+            d = json.loads(r.read())
+        tag = d.get("tag_name", "")
+        return jsonify({"newer": _ver_tuple(tag) > _ver_tuple(APP_VERSION), "latest": tag.lstrip("v"), "url": d.get("html_url", "")})
+    except Exception:
+        return jsonify({"newer": False, "reason": "offline"})
+
+
+def _hotkey_loop(url):
+    """Windows: Ctrl+Alt+N anywhere opens Notera on the quick memo."""
+    try:
+        import ctypes
+        from ctypes import wintypes
+        user32 = ctypes.windll.user32
+        if not user32.RegisterHotKey(None, 1, 0x0002 | 0x0001 | 0x4000, ord("N")):  # CTRL | ALT | NOREPEAT
+            return
+        msg = wintypes.MSG()
+        while user32.GetMessageW(ctypes.byref(msg), None, 0, 0) != 0:
+            if msg.message == 0x0312:  # WM_HOTKEY
+                open_app(url + "#capture")
+    except Exception:
+        pass
+
+
 @app.post("/api/quit")
 def quit_app():
     """The packaged app has no console window, so the menu offers this to stop it."""
@@ -1714,14 +1782,6 @@ def full_backup():
     return jsonify({"ok": True, "file": dest.name, "size": dest.stat().st_size})
 
 
-@app.route("/api/full-backup/latest", methods=["GET"])
-def full_backup_latest():
-    files = sorted(FULL_BACKUP_DIR.glob("notera-backup-*.zip"), key=lambda p: p.stat().st_mtime)
-    if not files:
-        return jsonify({"ok": False, "error": "no backups yet"}), 404
-    return send_file(files[-1], as_attachment=True, download_name=files[-1].name)
-
-
 @app.route("/api/full-backup/list", methods=["GET"])
 def full_backup_list():
     items = [
@@ -1739,32 +1799,6 @@ def full_backup_download(name):
     if not f.exists():
         return jsonify({"ok": False, "error": "not found"}), 404
     return send_file(f, as_attachment=True, download_name=name)
-
-
-@app.route("/api/save-py", methods=["POST"])
-def save_py():
-    body = request.get_json(force=True)
-    filename = body.get("filename", "notes.py")
-    code = body.get("code", "")
-    safe_name = "".join(c for c in filename if c.isalnum() or c in ("_", "-", ".")) or "notes.py"
-    out_dir = DATA_DIR / "exports"
-    out_dir.mkdir(exist_ok=True)
-    out_path = out_dir / safe_name
-    out_path.write_text(code, encoding="utf-8")
-    return jsonify({"ok": True, "path": str(out_path)})
-
-
-@app.route("/api/save-md", methods=["POST"])
-def save_md():
-    body = request.get_json(force=True)
-    filename = body.get("filename", "notes.md")
-    text = body.get("text", "")
-    safe_name = "".join(c for c in filename if c.isalnum() or c in ("_", "-", ".")) or "notes.md"
-    out_dir = DATA_DIR / "exports"
-    out_dir.mkdir(exist_ok=True)
-    out_path = out_dir / safe_name
-    out_path.write_text(text, encoding="utf-8")
-    return jsonify({"ok": True, "path": str(out_path)})
 
 
 def open_app(url):
@@ -1835,6 +1869,8 @@ if __name__ == "__main__":
     threading.Thread(target=_sync_loop, daemon=True).start()
     threading.Thread(target=_net_loop, daemon=True).start()
     threading.Thread(target=_timer_loop, daemon=True).start()
+    if os.name == "nt":
+        threading.Thread(target=_hotkey_loop, args=(nice,), daemon=True).start()
     if "--open" in sys.argv:
         threading.Timer(1.2, open_app, [nice]).start()
     if get_net().get("host"):

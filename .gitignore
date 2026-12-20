@@ -12,3 +12,7 @@ ai_config.json
 dist/
 build/
 packaging/version_info.txt
+scotland-yard/
+server-run.log
+*.lnk
+_playlist_test_*/

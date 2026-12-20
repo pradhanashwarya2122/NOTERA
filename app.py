@@ -27,13 +27,20 @@ from pathlib import Path
 
 from flask import Flask, jsonify, request, send_from_directory, send_file
 
-BASE_DIR = Path(__file__).resolve().parent
+FROZEN = bool(getattr(sys, "frozen", False))  # running as the packaged Notera.exe
+APP_VERSION = "1.0.0"
+# the app's own files (static/, network_config.json) ship inside the package; notes always live in the user's own folder
+RES_DIR = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
+if FROZEN:
+    BASE_DIR = Path(os.environ.get("NOTERA_HOME") or Path(os.environ.get("LOCALAPPDATA") or Path.home()) / "Notera")
+else:
+    BASE_DIR = Path(__file__).resolve().parent
 DATA_DIR = Path(os.environ.get("NOTERA_DATA", BASE_DIR / "notes_data"))
 HOME_DIR = Path(os.environ.get("NOTERA_HOME", BASE_DIR))  # identity.json and net.json live here (never synced to git)
 PAGES_FILE = DATA_DIR / "pages.json"
 BACKUP_DIR = DATA_DIR / "backups"
 FULL_BACKUP_DIR = DATA_DIR / "full_backups"
-STATIC_DIR = BASE_DIR / "static"
+STATIC_DIR = RES_DIR / "static"
 MAX_BACKUPS = 300
 MAX_FULL_BACKUPS = 30
 
@@ -329,7 +336,7 @@ def sync_now():
 # ---------------------------------------------------------------- identity + sharing network
 IDENT_FILE = HOME_DIR / "identity.json"
 NET_FILE = HOME_DIR / "net.json"
-NET_DEFAULT = BASE_DIR / "network_config.json"
+NET_DEFAULT = RES_DIR / "network_config.json"
 PALETTE = ["#e03e3e", "#d9730d", "#dfab01", "#0f7b6c", "#0b6e99", "#6940a5", "#ad1a72", "#64473a"]
 NETST = {"status": "off", "msg": "", "members": [], "messages": [], "key": None, "keyexp": 0, "last": 0}
 _net_lock = threading.RLock()
@@ -1605,6 +1612,48 @@ def restore_backup(name):
     return jsonify({"ok": True})
 
 
+_PY = None
+
+
+def python_cmd():
+    """How to run a code block. From source: this Python. Packaged: the computer's own Python if it has one
+    (so every library you installed works), otherwise the Python built into Notera (standard library only)."""
+    global _PY
+    if not FROZEN:
+        return [sys.executable, "-I"]
+    if _PY is None:
+        _PY = [sys.executable, "--run-python"]
+        for cand in (["py", "-3"], ["python3"], ["python"]):
+            exe = shutil.which(cand[0])
+            if not exe or "WindowsApps" in exe:  # the Microsoft Store stub only opens the Store
+                continue
+            try:
+                r = subprocess.run([exe] + cand[1:] + ["-c", "print(1)"], capture_output=True, text=True, timeout=8,
+                                   creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+                if r.stdout.strip() == "1":
+                    _PY = [exe] + cand[1:] + ["-I"]
+                    break
+            except (OSError, subprocess.TimeoutExpired):
+                pass
+    return _PY
+
+
+@app.get("/api/about")
+def about():
+    py = python_cmd()
+    return jsonify({"version": APP_VERSION, "packaged": FROZEN, "data": str(DATA_DIR),
+                    "python": "built-in (standard library only)" if "--run-python" in py else py[0]})
+
+
+@app.post("/api/quit")
+def quit_app():
+    """The packaged app has no console window, so the menu offers this to stop it."""
+    if request.remote_addr not in ("127.0.0.1", "::1"):
+        return jsonify({"error": "local only"}), 403
+    threading.Timer(0.4, lambda: os._exit(0)).start()
+    return jsonify({"ok": True})
+
+
 @app.route("/api/run", methods=["POST"])
 def run_code():
     body = request.get_json(force=True)
@@ -1617,12 +1666,13 @@ def run_code():
         try:
             t0 = time.perf_counter()
             proc = subprocess.run(
-                [sys.executable, "-I", str(script_path)],
+                python_cmd() + [str(script_path)],
                 cwd=td,
                 capture_output=True,
                 text=True,
                 input=stdin,  # custom test input, like LeetCode's "Testcase" box; empty closes stdin so input() fails fast
                 timeout=15,
+                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
             )
             ms = int((time.perf_counter() - t0) * 1000)
             out = proc.stdout
@@ -1734,7 +1784,25 @@ def open_app(url):
     webbrowser.open(url)
 
 
+def _frozen_entry():
+    """Packaged-app chores that must run before anything else."""
+    if len(sys.argv) >= 3 and sys.argv[1] == "--run-python":  # Notera.exe acting as Python for a code block
+        import runpy
+        sys.argv = sys.argv[2:]
+        sys.path.insert(0, str(Path(sys.argv[0]).parent))
+        runpy.run_path(sys.argv[0], run_name="__main__")
+        sys.exit(0)
+    if sys.stdout is None or sys.stderr is None:  # windowed app: keep prints and errors in a log instead of crashing
+        log = open(BASE_DIR / "notera.log", "a", encoding="utf-8", buffering=1)
+        sys.stdout = sys.stdout or log
+        sys.stderr = sys.stderr or log
+    if "--open" not in sys.argv and not os.environ.get("NOTERA_NO_OPEN"):
+        sys.argv.append("--open")
+
+
 if __name__ == "__main__":
+    if FROZEN:
+        _frozen_entry()
     if "--sync-once" in sys.argv:
         # used by start.bat: pull the notes (may open a GitHub sign-in the first time on a new laptop)
         _interactive = True
@@ -1751,6 +1819,19 @@ if __name__ == "__main__":
             sys.exit(0)
     except (OSError, urllib.error.URLError):
         pass
+    try:  # another program holds the port: take the next free one instead of failing
+        with socket.socket() as _s:
+            _s.bind(("127.0.0.1", port))
+    except OSError:
+        for port in range(port + 1, port + 40):
+            try:
+                with socket.socket() as _s:
+                    _s.bind(("127.0.0.1", port))
+                break
+            except OSError:
+                continue
+        url = "http://127.0.0.1:%d/" % port
+        nice = "http://notera.localhost:%d/" % port
     threading.Thread(target=_sync_loop, daemon=True).start()
     threading.Thread(target=_net_loop, daemon=True).start()
     threading.Thread(target=_timer_loop, daemon=True).start()

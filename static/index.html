@@ -1420,7 +1420,7 @@ mark{background:color-mix(in srgb,var(--y) 28%,transparent);color:inherit;border
 <button class="b mi" id="tsb" title="Choose which templates appear and which sections they contain" data-ic="template"><span class="lbl">Customize templates</span></button>
 <button class="b mi" id="shb" title="See every keyboard shortcut (press ?)" data-ic="clip"><span class="lbl">Keyboard shortcuts</span></button>
 <button class="b mi" id="prb" title="Print this page or save it as a PDF" data-ic="download"><span class="lbl">Print or save as PDF</span></button>
-<button class="b mi" id="ms" title="Save everything now and write a full backup of the NOTERA folder (Ctrl/Cmd+S)" data-ic="save"><span class="lbl">Master save</span></button>
+<button class="b mi" id="ms" title="Save everything now and write a full backup of the NOTERA folder (Ctrl/Cmd+S)" data-ic="save"><span class="lbl">Master save</span></button><button class="b mi" id="mabout" title="Version, where your notes are kept, and quitting the app" data-ic="info"><span class="lbl">About and quit</span></button>
 </div>
 <div class="rsz" id="rsz" title="Drag to resize"></div>
 </div></div><div id="edge"></div><div id="acc"></div><div id="tpl"></div><div id="wel"></div><div id="rvm"></div><div id="scrim"></div><div id="aiset"></div><div id="tset"></div><div id="rec"></div><div id="frb"></div><div id="lpv"></div><div id="aim"></div><aside id="aip"></aside><div id="pkr"></div><div id="rvw"></div><div id="shc"></div>
@@ -2037,6 +2037,10 @@ async function masterSave(){if(masterSaving)return;masterSaving=true;const b=$('
  catch(e){toast('Could not reach the local server — is app.py still running?')}
  lbl.textContent=old;masterSaving=false}
 $('#ms').onclick=masterSave;
+$('#mabout').onclick=async()=>{let a=null;try{a=await (await fetch('/api/about')).json()}catch(e){}
+ if(!a||!a.version){note('Notera'+(window.NOTERA_STANDALONE?' (phone mode). Your notes are stored in this browser.':''));return}
+ const c=await choose('Notera '+a.version+'\n\nYour notes are kept in:\n'+a.data+'\n\nPython for code blocks: '+a.python+(a.packaged?'\n\nNotera keeps running in the background after you close its window, so the timer and reminders still work. Quit stops it completely.':''),a.packaged?['Close','Quit Notera']:['Close']);
+ if(c===1&&await ask('Quit Notera? Everything is saved first. Open it again from the Start menu or desktop.',{ok:'Quit'})){await save(1);try{await fetch('/api/quit',{method:'POST'})}catch(e){}document.body.innerHTML='<div style="display:grid;place-items:center;height:100vh;font:15px system-ui;color:#888">Notera has quit. You can close this window.</div>'}};
 $('#fi').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
  if(f.size>200*1024*1024)return note('That file is larger than 200 MB.');
  let d;try{d=JSON.parse(await f.text());if(!d||!Array.isArray(d.pages))throw 0}catch(err){return note('That is not a Notera backup file. Pick a .json file made with Export notes.')}

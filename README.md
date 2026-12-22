@@ -7,7 +7,11 @@
 **Notes that study with you.**
 A calm, fast notebook for students and developers: paste an AI answer and it stays beautiful, run your code in the note, turn it into flashcards, and plan your week, all on your own computer.
 
-[**Download for Windows**](https://github.com/pradhanashwarya2122/NOTERA/releases/latest) · [Features](#what-you-get) · [Full guide](docs/GUIDE.md) · [Build from source](#run-from-source)
+[**Download for Windows**](https://github.com/pradhanashwarya2122/NOTERA/releases/latest) · [**Watch the video**](https://www.youtube.com/watch?v=BhFQsY_wBUc) · [Features](#what-you-get) · [Full guide](docs/GUIDE.md) · [Build from source](#run-from-source)
+
+<a href="https://www.youtube.com/watch?v=BhFQsY_wBUc"><img src="docs/screenshots/video.jpg" alt="Watch the 43-second Notera video on YouTube" width="900"></a>
+
+<sub>See Notera in 43 seconds (opens YouTube)</sub>
 
 <img src="docs/screenshots/editor.png" alt="A Notera page with a callout and a runnable Python block" width="900">
 
